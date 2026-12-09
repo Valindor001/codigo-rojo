@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Código Rojo: escape room de ciberseguridad</title>
+<meta name="claude:search" content="Escape room de ciberseguridad en realidad virtual y mixta, hecho con WebXR para visores como Meta Quest 3 y jugable también con ratón y teclado. El jugador es un analista que detiene un ransomware en una sala de servidores: detecta un correo de phishing, elige una contraseña segura y aísla el servidor comprometido para conseguir el código de la puerta. Sala oscura con monitores, pizarrón, rack de servidores, alarma roja y cuenta regresiva de 10 minutos.">
+<style>
+/* VOICE: thriller de oficina, tenso pero didáctico
+   IDEA: una sala de monitoreo en alerta roja con cuenta regresiva
+   PICTURE: la sala 3D misma; paneles dibujados en canvas
+   COLOUR and TYPE: grafito azulado, rojo alarma, verde-agua para aciertos; sans del sistema
+   LAYOUT: cuatro estaciones, una por pared; menú flotante frente a la cámara */
+html,body{margin:0;height:100%;background:#0b1017;font-family:"Segoe UI",Roboto,system-ui,sans-serif;overflow:hidden}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:#e8eef5;font-size:18px;z-index:5;background:#0b1017}
+#hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:10;background:rgba(9,13,19,.88);color:#e8eef5;padding:10px 16px;border-radius:10px;font-size:14px;line-height:1.4;width:max-content;max-width:min(92vw,680px);text-align:center;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="load">Cargando la sala…</div>
+<div id="hint">Arrastra para mirar · W A S D para moverte · Clic para usar objetos.<br>En el Quest 3: pulsa VR (sala completa) o AR (la sala aparece en tu cuarto) y usa el gatillo.</div>
+<script src="https://cdn.jsdelivr.net/npm/aframe@1.6.0/dist/aframe-v1.6.0.min.js"></script>
+<a-scene renderer="colorManagement:true;antialias:true" xr-mode-ui="enabled:true;XRMode:xr" cursor="rayOrigin:mouse" raycaster="objects:.clickable" loading-screen="enabled:false">
+  <a-entity light="type:ambient;intensity:0.55;color:#b8c6d8"></a-entity>
+  <a-entity light="type:directional;intensity:0.5" position="1 3 2"></a-entity>
+  <a-entity id="alarm" light="type:point;color:#ff3b30;intensity:1.2;distance:9" position="0 2.8 0"></a-entity>
+  <a-sphere position="0 2.93 0" radius="0.09" material="color:#ff3b30;emissive:#ff3b30;emissiveIntensity:0.9" hide-on-enter-ar></a-sphere>
+
+  <!-- Sala (se oculta en AR para ver tu cuarto real) -->
+  <a-plane hide-on-enter-ar rotation="-90 0 0" width="6" height="6" color="#141b24"></a-plane>
+  <a-plane hide-on-enter-ar position="0 3 0" rotation="90 0 0" width="6" height="6" color="#0e141b"></a-plane>
+  <a-plane hide-on-enter-ar position="0 1.5 -3" width="6" height="3" color="#1c2633"></a-plane>
+  <a-plane hide-on-enter-ar position="0 1.5 3" rotation="0 180 0" width="6" height="3" color="#1c2633"></a-plane>
+  <a-plane hide-on-enter-ar position="-3 1.5 0" rotation="0 90 0" width="6" height="3" color="#19222d"></a-plane>
+  <a-plane hide-on-enter-ar position="3 1.5 0" rotation="0 -90 0" width="6" height="3" color="#19222d"></a-plane>
+
+  <!-- Muebles -->
+  <a-box position="0 0.375 -2.45" width="2.2" height="0.75" depth="0.8" color="#2a3340"></a-box>
+  <a-box position="0 1.25 -2.76" width="1.95" height="0.9" depth="0.05" color="#0a0e13"></a-box>
+  <a-box position="0 0.8 -2.76" width="0.2" height="0.1" depth="0.2" color="#0a0e13"></a-box>
+  <a-box position="-2.98 1.6 -0.2" width="0.03" height="1.36" depth="2.28" color="#9aa7b4"></a-box>
+  <a-box position="2.55 0.95 0.75" width="0.6" height="1.9" depth="0.8" color="#1f262f"></a-box>
+  <a-box position="0.6 1.05 2.97" width="1.0" height="2.1" depth="0.06" color="#3a4451"></a-box>
+  <a-box position="0.2 1.05 2.92" width="0.06" height="0.2" depth="0.06" color="#c9d2dc"></a-box>
+  <a-box position="-0.5 1.38 2.97" width="0.6" height="0.92" depth="0.04" color="#0f141a"></a-box>
+
+  <a-entity id="rig" position="0 0 0.3">
+    <a-entity id="cam" camera look-controls wasd-controls="acceleration:18" position="0 1.6 0"></a-entity>
+    <a-entity laser-controls="hand:left" raycaster="objects:.clickable;far:9;lineColor:#2fd0b5"></a-entity>
+    <a-entity laser-controls="hand:right" raycaster="objects:.clickable;far:9;lineColor:#2fd0b5"></a-entity>
+  </a-entity>
+  <a-entity id="world"></a-entity>
+</a-scene>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const scene = $('a-scene'), world = $('#world'), cam = $('#cam');
+const F = '"Segoe UI",Roboto,system-ui,sans-serif', MONO = 'Consolas,"Roboto Mono",monospace';
+const C = {bg:'#0f1620', card:'#17212d', hov:'#1f2d3d', sel:'#24405a', ink:'#e8eef5', dim:'#93a4b7', acc:'#2fd0b5', red:'#ff4d4d', amber:'#ffc247'};
+const PX = 600, P = {};
+let nid = 0;
+
+/* ---------- Paneles dibujados en canvas (admiten acentos y ñ) ---------- */
+AFRAME.registerComponent('cv', {
+  schema: {type: 'string'},
+  init() {
+    const p = P[this.data];
+    this.el.setObject3D('mesh', p.mesh);
+    if (!p.click) return;
+    this.el.classList.add('clickable');
+    let last = 0;
+    this.el.addEventListener('click', () => { const n = performance.now(); if (n - last < 300) return; last = n; p.click(); });
+    this.el.addEventListener('mouseenter', () => { p.hover = true; p.redraw(); });
+    this.el.addEventListener('mouseleave', () => { p.hover = false; p.redraw(); });
+  }
+});
+function panel(parent, w, h, pos, rot, draw, click) {
+  const id = 'p' + (nid++), c = document.createElement('canvas');
+  c.width = Math.round(w * PX); c.height = Math.round(h * PX);
+  const ctx = c.getContext('2d'), tex = new THREE.CanvasTexture(c);
+  if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: tex, transparent: true}));
+  const p = {mesh, click, hover: false, redraw() { ctx.clearRect(0, 0, c.width, c.height); draw(ctx, c.width, c.height, p); tex.needsUpdate = true; }};
+  P[id] = p; p.redraw();
+  const el = document.createElement('a-entity');
+  el.setAttribute('position', pos); el.setAttribute('rotation', rot || '0 0 0'); el.setAttribute('cv', id);
+  parent.appendChild(el); p.el = el;
+  return p;
+}
+function box(x, X, Y, W, H, r, fill, stroke) {
+  x.beginPath(); x.roundRect(X, Y, W, H, r);
+  if (fill) { x.fillStyle = fill; x.fill(); }
+  if (stroke) { x.strokeStyle = stroke; x.lineWidth = 5; x.stroke(); }
+}
+function txt(x, s, X, Y, size, color, weight, align, font) {
+  x.font = `${weight || 400} ${size}px ${font || F}`; x.fillStyle = color;
+  x.textAlign = align || 'left'; x.textBaseline = 'top'; x.fillText(s, X, Y);
+}
+function wrap(x, s, X, Y, maxW, size, color, weight, font) {
+  x.font = `${weight || 400} ${size}px ${font || F}`; x.fillStyle = color; x.textAlign = 'left'; x.textBaseline = 'top';
+  let line = '';
+  for (const w of s.split(' ')) {
+    const t = line ? line + ' ' + w : w;
+    if (x.measureText(t).width > maxW && line) { x.fillText(line, X, Y); Y += size * 1.3; line = w; } else line = t;
+  }
+  if (line) { x.fillText(line, X, Y); Y += size * 1.3; }
+  return Y;
+}
+
+/* ---------- Contenido de los acertijos ---------- */
+const MAILS = [
+  {quien: 'Recursos Humanos', de: 'rh@cafenube.mx', asunto: 'Calendario de vacaciones 2027', cuerpo: 'Hola, equipo: adjuntamos el calendario aprobado por Dirección. Cualquier duda, a la extensión 204.', link: 'intranet.cafenube.mx/vacaciones', phish: false},
+  {quien: 'Soporte TI', de: 'soporte@cafenube-seguridad.co', asunto: 'URGENTE: tu cuenta se bloqueará hoy', cuerpo: 'Detectamos actividad inusual. Confirma tu usuario y contraseña en los próximos 30 minutos o perderás el acceso.', link: 'cafenube-seguridad.co/verificar', phish: true},
+  {quien: 'Dirección General', de: 'direccion@cafenube.mx', asunto: 'Junta mensual, jueves 10:00', cuerpo: 'Recuerden traer sus indicadores del mes. Nos vemos en la sala 2.', link: 'sin enlaces', phish: false}
+];
+const PWS = [
+  {s: 'CafeNube2026', why: 'Contiene el nombre de la empresa y el año: es lo primero que prueba un atacante.'},
+  {s: 'Juan1985!', why: 'Nombre y año de nacimiento: fácil de adivinar con redes sociales.'},
+  {s: 'qwerty123456', why: 'Patrón de teclado que aparece en todas las listas de contraseñas filtradas.'},
+  {s: 'Taza-Volcán-Lluvia-47', why: ''}
+];
+const PWOK = 3;
+const SRV = [
+  {ip: '10.0.0.12', n: 'Correo', why: 'El servidor de correo estaba sano: cortaste la comunicación de toda la empresa.'},
+  {ip: '10.0.0.23', n: 'Archivos', why: ''},
+  {ip: '10.0.0.31', n: 'Respaldos', why: 'Desconectaste los respaldos: son justo lo que necesitas para recuperarte.'},
+  {ip: '10.0.0.47', n: 'Web', why: 'El servidor web no muestra actividad sospechosa en el registro.'}
+];
+const SRVOK = 1;
+const LOGS = [
+  ['08:02:11', '10.0.0.12', 'Sesión iniciada · usuario mlopez', C.dim],
+  ['08:14:37', '10.0.0.31', 'Respaldo completado (2.1 GB)', C.dim],
+  ['08:20:05', '10.0.0.23', '214 intentos fallidos · admin', C.amber],
+  ['08:20:09', '10.0.0.23', 'Sesión iniciada · usuario admin', C.amber],
+  ['08:21:40', '10.0.0.23', 'Proceso desconocido svch0st.exe', C.red],
+  ['08:21:41', '10.0.0.23', '3,812 archivos/min → .locked', C.red],
+  ['08:22:02', '10.0.0.47', 'Antivirus actualizado', C.dim]
+];
+
+let S;
+function reset() {
+  S = {phase: S ? S.phase : 'intro', left: 600, err: 0, sel: -1, dig: [0, 0, 0].map(() => 1 + Math.floor(Math.random() * 9)),
+       got: [false, false, false], msg: ['', '', ''], bad: {pw: -1, srv: -1}, code: '', kmsg: '', t0: 0, used: 0};
+}
+reset();
+const live = () => S.phase === 'play';
+const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+
+/* ---------- Sonido ---------- */
+let ac;
+function beep(f, d) {
+  try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = f; o.type = 'square'; g.gain.value = 0.05; o.connect(g); g.connect(ac.destination);
+    o.start(); o.stop(ac.currentTime + d); } catch (e) {}
+}
+const good = () => { beep(660, 0.08); setTimeout(() => beep(990, 0.12), 90); };
+function penalty(i, m) { S.left = Math.max(0, S.left - 30); S.err++; if (i >= 0) S.msg[i] = m; beep(150, 0.3); drawClocks(); if (S.left === 0) end('lose'); }
+
+/* ---------- Relojes (uno por pared) ---------- */
+const clocks = [];
+function drawClock(x, W, H) {
+  const win = S.phase === 'win';
+  box(x, 4, 4, W - 8, H - 8, 18, win ? '#0f2a24' : '#2a0f12', win ? C.acc : C.red);
+  txt(x, win ? 'AMENAZA CONTENIDA' : 'RANSOMWARE', W / 2, 18, 28, win ? C.acc : '#ff9a9a', 600, 'center');
+  txt(x, fmt(S.left), W / 2, 56, 96, win ? C.acc : C.red, 700, 'center', MONO);
+}
+function drawClocks() { clocks.forEach(c => c.redraw()); }
+[['0 2.3 -2.97', '0 0 0'], ['-2.95 2.55 -0.2', '0 90 0'], ['2.95 2.5 -0.1', '0 -90 0'], ['0 2.5 2.95', '0 180 0']]
+  .forEach(([p, r]) => clocks.push(panel(world, 1.0, 0.3, p, r, drawClock)));
+
+/* ---------- Estación 1: correos (frente) ---------- */
+panel(world, 0.88, 0.1, '-0.47 1.61 -2.72', '', (x, W, H) => {
+  box(x, 0, 0, W, H, 10, '#0b2233');
+  txt(x, 'Bandeja de entrada · 3 sin leer', 18, 14, 28, C.ink, 600);
+});
+const rows = MAILS.map((m, i) => panel(world, 0.88, 0.19, `-0.47 ${1.47 - i * 0.21} -2.72`, '', (x, W, H, p) => {
+  box(x, 0, 0, W, H, 12, S.sel === i ? C.sel : p.hover ? C.hov : C.card, S.sel === i ? C.acc : null);
+  x.fillStyle = S.sel === i ? C.acc : C.amber; x.beginPath(); x.arc(30, 40, 9, 0, 7); x.fill();
+  txt(x, m.quien, 52, 22, 32, C.ink, 700);
+  txt(x, m.asunto, 52, 66, 27, C.dim);
+}, () => { if (!live()) return; S.sel = i; beep(500, 0.04); rows.forEach(r => r.redraw()); detail.redraw(); }));
+const detail = panel(world, 0.88, 0.58, '0.47 1.33 -2.72', '', (x, W, H) => {
+  box(x, 0, 0, W, H, 14, C.card);
+  const m = MAILS[S.sel];
+  if (!m) {
+    txt(x, 'Correo de Valeria López', 28, 28, 30, C.ink, 700);
+    wrap(x, 'Selecciona un mensaje para leerlo. Uno de ellos es phishing: revisa el remitente completo y a dónde lleva el enlace antes de confiar.', 28, 80, W - 56, 27, C.dim);
+  } else {
+    txt(x, 'De: ' + m.de, 28, 24, 26, C.dim);
+    let y = wrap(x, m.asunto, 28, 64, W - 56, 32, C.ink, 700);
+    y = wrap(x, m.cuerpo, 28, y + 8, W - 56, 26, C.ink);
+    txt(x, 'Enlace: ' + m.link, 28, y + 10, 25, '#7cc4ff');
+  }
+  if (S.got[0]) { box(x, 20, H - 90, W - 40, 70, 12, '#0f2a24'); txt(x, 'Dígito 1 recuperado: ' + S.dig[0], W / 2, H - 72, 34, C.acc, 700, 'center'); }
+  else if (S.msg[0]) wrap(x, S.msg[0], 28, H - 92, W - 56, 25, C.red, 600);
+});
+const report = panel(world, 0.62, 0.12, '0.47 0.94 -2.72', '', (x, W, H, p) => {
+  const ok = S.got[0];
+  box(x, 4, 4, W - 8, H - 8, 16, ok ? '#0f2a24' : p.hover ? '#c23434' : '#9e2a2a', ok ? C.acc : null);
+  txt(x, ok ? 'Phishing reportado ✓' : 'Reportar como phishing', W / 2, 22, 29, ok ? C.acc : '#fff', 700, 'center');
+}, () => {
+  if (!live() || S.got[0]) return;
+  if (S.sel < 0) { S.msg[0] = 'Primero abre un correo.'; beep(300, 0.1); }
+  else if (MAILS[S.sel].phish) { S.got[0] = true; good(); }
+  else penalty(0, 'Ese correo es legítimo: el dominio es cafenube.mx. −30 s');
+  detail.redraw(); report.redraw(); board.redraw();
+});
+
+/* ---------- Estación 2: contraseñas (izquierda) ---------- */
+const wb = panel(world, 2.2, 1.3, '-2.955 1.6 -0.2', '0 90 0', (x, W, H) => {
+  box(x, 0, 0, W, H, 10, '#eef2f5');
+  txt(x, 'Política de contraseñas de Café Nube', 40, 30, 54, '#1a2330', 700);
+  ['Mínimo 16 caracteres.', 'Sin nombres, fechas ni el nombre de la empresa.', 'No debe aparecer en listas de contraseñas filtradas.']
+    .forEach((r, i) => txt(x, '✔  ' + r, 50, 110 + i * 50, 36, '#24364a'));
+  txt(x, 'El servidor nuevo necesita una clave de administrador. Toca la única nota que cumple.', 40, 275, 32, '#5a6b7d', 600);
+  if (S.got[1]) txt(x, 'Dígito 2 recuperado: ' + S.dig[1], 40, 345, 44, '#0c8a74', 700);
+  else if (S.msg[1]) wrap(x, S.msg[1], 40, 335, W - 80, 32, '#c0392b', 600);
+});
+const notes = PWS.map((n, i) => panel(world, 0.46, 0.3, `-2.93 1.2 ${-0.2 + [0.78, 0.26, -0.26, -0.78][i]}`, '0 90 0', (x, W, H, p) => {
+  const ok = S.got[1] && i === PWOK, bad = S.bad.pw === i;
+  box(x, 0, 0, W, H, 6, ok ? '#9ff0d8' : bad ? '#ffb3ad' : p.hover ? '#ffe68a' : '#ffd95a');
+  x.fillStyle = 'rgba(0,0,0,.08)'; x.fillRect(0, 0, W, 22);
+  const ln = n.s.length > 12 ? n.s.replace(/-(?=[^-]*-[^-]*$)/, '-\n').split('\n') : [n.s];
+  let fs = 46; x.font = `700 ${fs}px ${MONO}`;
+  while (fs > 20 && Math.max(...ln.map(l => x.measureText(l).width)) > W - 36) { fs -= 2; x.font = `700 ${fs}px ${MONO}`; }
+  ln.forEach((l, k) => txt(x, l, W / 2, H / 2 + 8 - ln.length * fs * 0.6 + k * fs * 1.2, fs, '#2b2410', 700, 'center', MONO));
+}, () => {
+  if (!live() || S.got[1]) return;
+  if (i === PWOK) { S.got[1] = true; S.bad.pw = -1; good(); }
+  else { S.bad.pw = i; penalty(1, n.why + ' −30 s'); }
+  notes.forEach(o => o.redraw()); wb.redraw(); board.redraw();
+}));
+
+/* ---------- Estación 3: registros y rack (derecha) ---------- */
+const logs = panel(world, 1.5, 1.0, '2.955 1.65 -0.9', '0 -90 0', (x, W, H) => {
+  box(x, 0, 0, W, H, 12, '#070b10', '#24313f');
+  txt(x, 'Registro de eventos de la red · hoy', 28, 22, 32, C.ink, 700);
+  LOGS.forEach((l, i) => {
+    const y = 82 + i * 46;
+    txt(x, l[0], 28, y, 25, '#5d6f82', 400, 'left', MONO);
+    txt(x, l[1], 170, y, 25, C.ink, 600, 'left', MONO);
+    txt(x, l[2], 340, y, 24, l[3], 400, 'left', MONO);
+  });
+  if (S.got[2]) txt(x, 'Dígito 3 recuperado: ' + S.dig[2], 28, H - 70, 38, C.acc, 700);
+  else if (S.msg[2]) wrap(x, S.msg[2], 28, H - 92, W - 56, 26, C.red, 600);
+  else txt(x, 'Aísla (desconecta) el servidor comprometido en el rack →', 28, H - 60, 28, C.amber, 600);
+});
+const srvs = SRV.map((s, i) => panel(world, 0.7, 0.32, `2.24 ${1.6 - i * 0.38} 0.75`, '0 -90 0', (x, W, H, p) => {
+  const off = (S.got[2] && i === SRVOK) || S.bad.srv === i;
+  box(x, 0, 0, W, H, 10, p.hover ? '#2b3644' : '#202833', off ? C.red : '#36414e');
+  for (let k = 0; k < 6; k++) { x.fillStyle = '#11161c'; x.fillRect(250 + k * 26, 30, 14, 110); }
+  x.fillStyle = off ? C.red : C.acc; x.beginPath(); x.arc(36, 46, 12, 0, 7); x.fill();
+  txt(x, 'SRV-0' + (i + 1) + ' · ' + s.n, 60, 30, 30, C.ink, 700);
+  txt(x, s.ip, 30, 82, 30, C.dim, 400, 'left', MONO);
+  txt(x, off ? 'AISLADO' : 'En línea', 30, 130, 26, off ? C.red : C.acc, 700);
+}, () => {
+  if (!live() || S.got[2]) return;
+  if (i === SRVOK) { S.got[2] = true; S.bad.srv = -1; good(); }
+  else { S.bad.srv = i; penalty(2, s.why + ' −30 s'); }
+  srvs.forEach(o => o.redraw()); logs.redraw(); board.redraw();
+}));
+
+/* ---------- Estación 4: evidencias y teclado (atrás) ---------- */
+const board = panel(world, 0.9, 0.9, '-1.75 1.5 2.95', '0 180 0', (x, W, H) => {
+  box(x, 0, 0, W, H, 14, C.card);
+  txt(x, 'Código de aislamiento', W / 2, 30, 36, C.ink, 700, 'center');
+  ['Correo', 'Contraseña', 'Servidor'].forEach((l, i) => {
+    const X = 40 + i * 160;
+    box(x, X, 110, 140, 170, 14, S.got[i] ? '#0f2a24' : '#0d131a', S.got[i] ? C.acc : '#2d3a48');
+    txt(x, S.got[i] ? String(S.dig[i]) : '?', X + 70, 130, 110, S.got[i] ? C.acc : '#4b5b6c', 700, 'center', MONO);
+    txt(x, l, X + 70, 300, 26, C.dim, 400, 'center');
+  });
+  wrap(x, 'Resuelve las tres estaciones e ingresa el código en el teclado de la puerta.', 40, 380, W - 80, 27, C.dim);
+});
+const kdisp = panel(world, 0.5, 0.16, '-0.5 1.72 2.94', '0 180 0', (x, W, H) => {
+  box(x, 0, 0, W, H, 10, '#05080b', '#2d3a48');
+  txt(x, (S.code + '___').slice(0, 3).split('').join(' '), W / 2, 6, 64, C.acc, 700, 'center', MONO);
+  if (S.kmsg) txt(x, S.kmsg, W / 2, 70, 22, C.red, 600, 'center');
+});
+['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Borrar', '0', 'OK'].forEach((k, i) => {
+  const cx = [-0.17, 0, 0.17][i % 3], cy = 1.52 - Math.floor(i / 3) * 0.16;
+  panel(world, 0.15, 0.14, `${(-0.5 - cx).toFixed(2)} ${cy.toFixed(2)} 2.94`, '0 180 0', (x, W, H, p) => {
+    box(x, 3, 3, W - 6, H - 6, 12, k === 'OK' ? (p.hover ? '#3ae0c4' : C.acc) : p.hover ? '#3a4757' : '#2a3441');
+    txt(x, k, W / 2, k.length > 2 ? 28 : 14, k.length > 2 ? 26 : 50, k === 'OK' ? '#062019' : C.ink, 700, 'center');
+  }, () => {
+    if (!live()) return;
+    S.kmsg = '';
+    if (k === 'Borrar') S.code = S.code.slice(0, -1);
+    else if (k === 'OK') {
+      if (S.code === S.dig.join('')) { good(); end('win'); }
+      else { S.code = ''; S.kmsg = 'Código incorrecto · −30 s'; penalty(-1); }
+    } else if (S.code.length < 3) { S.code += k; beep(420, 0.04); }
+    kdisp.redraw();
+  });
+});
+
+/* ---------- Menú flotante (inicio, victoria, derrota) ---------- */
+const menu = panel(cam, 1.2, 0.92, '0 0 -1.1', '', (x, W, H, p) => {
+  box(x, 0, 0, W, H, 22, 'rgba(10,15,22,.96)', S.phase === 'win' ? C.acc : C.red);
+  let y;
+  if (S.phase === 'intro') {
+    txt(x, 'Código Rojo', 40, 32, 56, C.ink, 800);
+    y = wrap(x, 'Eres analista de seguridad en Café Nube. Un ransomware empezó a cifrar la red: en 10 minutos lo perderemos todo.', 40, 105, W - 80, 25, C.ink);
+    y = wrap(x, 'Resuelve las 3 estaciones para obtener los dígitos del código de aislamiento y escríbelo en el teclado junto a la puerta.', 40, y + 8, W - 80, 25, C.dim);
+    y = wrap(x, 'Frente: correos · Izquierda: contraseñas · Derecha: servidores · Atrás: puerta. Cada error resta 30 segundos.', 40, y + 8, W - 80, 25, C.amber, 600);
+  } else if (S.phase === 'win') {
+    txt(x, '¡Red contenida!', 40, 32, 52, C.acc, 800);
+    txt(x, 'Te sobraron ' + fmt(S.left) + '  ·  Errores: ' + S.err, 40, 100, 28, C.ink, 600);
+    y = 150;
+    ['Revisa el dominio del remitente y desconfía de la urgencia.', 'Usa frases de contraseña largas, únicas y sin datos personales.', 'Ante un ataque, aísla el equipo comprometido y protege los respaldos.']
+      .forEach((l, i) => { y = wrap(x, (i + 1) + '. ' + l, 40, y, W - 80, 25, C.dim); });
+  } else {
+    txt(x, 'Archivos cifrados', 40, 32, 52, C.red, 800);
+    wrap(x, 'El ransomware terminó antes de que aislaras la red. Revisa remitentes, contraseñas y registros con calma e inténtalo de nuevo.', 40, 110, W - 80, 27, C.ink);
+  }
+  box(x, 40, H - 110, W - 80, 76, 16, p.hover ? '#3ae0c4' : C.acc);
+  txt(x, S.phase === 'intro' ? 'Toca aquí para comenzar' : 'Toca aquí para jugar otra vez', W / 2, H - 92, 34, '#062019', 700, 'center');
+}, () => {
+  if (S.phase !== 'intro') reset();
+  S.phase = 'play'; S.t0 = Date.now(); good();
+  menu.el.object3D.visible = false; menu.el.object3D.position.set(0, -100, 0);
+  redrawAll();
+});
+function end(r) {
+  S.phase = r; S.used = Math.round((Date.now() - S.t0) / 1000);
+  menu.el.object3D.position.set(0, 0, -1.1); menu.el.object3D.visible = true;
+  if (r === 'lose') beep(110, 0.8);
+  redrawAll();
+}
+function redrawAll() { Object.values(P).forEach(p => p.redraw()); }
+
+/* ---------- Tiempo y alarma ---------- */
+setInterval(() => { if (!live()) return; S.left--; if (S.left <= 0) { S.left = 0; end('lose'); } else drawClocks(); }, 1000);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+AFRAME.registerComponent('pulse', {
+  tick(t) {
+    const l = this.el.getObject3D('light'); if (!l) return;
+    if (S.phase === 'win') { l.color.set('#2fd0b5'); l.intensity = 0.8; return; }
+    l.color.set('#ff3b30');
+    const speed = 0.002 + (600 - S.left) / 600 * 0.006;
+    l.intensity = still || S.phase !== 'play' ? 1.0 : 0.6 + 0.9 * Math.abs(Math.sin(t * speed));
+  }
+});
+$('#alarm').setAttribute('pulse', '');
+
+const hint = $('#hint');
+scene.addEventListener('enter-vr', () => hint.style.display = 'none');
+scene.addEventListener('exit-vr', () => hint.style.display = '');
+const hide = () => $('#load').remove();
+if (scene.hasLoaded) hide(); else scene.addEventListener('loaded', hide);
+}
+</script>
+</body>
+</html>
