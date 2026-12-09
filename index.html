@@ -4,52 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Código Rojo: escape room de ciberseguridad</title>
-<meta name="claude:search" content="Escape room de ciberseguridad en realidad virtual y mixta, hecho con WebXR para visores como Meta Quest 3 y jugable también con ratón y teclado. El jugador es un analista que detiene un ransomware en una sala de servidores: detecta un correo de phishing, elige una contraseña segura y aísla el servidor comprometido para conseguir el código de la puerta. Sala oscura con monitores, pizarrón, rack de servidores, alarma roja y cuenta regresiva de 10 minutos.">
+<meta name="claude:search" content="Escape room de ciberseguridad en realidad virtual y mixta para Meta Quest 3, con 12 niveles cada vez más difíciles. El jugador es un analista que enfrenta a un atacante misterioso llamado ECO: detecta correos de phishing, toma decisiones de seguridad y aísla servidores comprometidos para conseguir el código de la puerta. Sala futurista oscura con paneles holográficos de vidrio, luces de neón cian y naranja, partículas flotantes y una cuenta regresiva.">
+<meta name="theme-color" content="#040914">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: thriller de oficina, tenso pero didáctico
-   IDEA: una sala de monitoreo en alerta roja con cuenta regresiva
-   PICTURE: la sala 3D misma; paneles dibujados en canvas
-   COLOUR and TYPE: grafito azulado, rojo alarma, verde-agua para aciertos; sans del sistema
-   LAYOUT: cuatro estaciones, una por pared; menú flotante frente a la cámara */
-html,body{margin:0;height:100%;background:#0b1017;font-family:"Segoe UI",Roboto,system-ui,sans-serif;overflow:hidden}
-#load{position:fixed;inset:0;display:grid;place-items:center;color:#e8eef5;font-size:18px;z-index:5;background:#0b1017}
-#hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:10;background:rgba(9,13,19,.88);color:#e8eef5;padding:10px 16px;border-radius:10px;font-size:14px;line-height:1.4;width:max-content;max-width:min(92vw,680px);text-align:center;pointer-events:none}
+/* VOICE: thriller futurista, intrigante pero claro
+   IDEA: centro de operaciones holográfico que ECO, un atacante misterioso, pone a prueba nivel tras nivel
+   PICTURE: la sala 3D misma: vidrio azul oscuro, neón cian y naranja, partículas
+   COLOUR and TYPE: noche #040914, cian #22d3ee, naranja #fb923c, magenta de ECO; Exo 2 para títulos
+   LAYOUT: cuatro estaciones, una por pared; menú holográfico frente a la cámara */
+html,body{margin:0;height:100%;background:#040914;font-family:"Segoe UI",Roboto,system-ui,sans-serif;overflow:hidden}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:#e6f1ff;font:600 20px "Exo 2","Segoe UI",sans-serif;letter-spacing:.04em;z-index:5;background:radial-gradient(circle at 50% 40%,#0c2340,#040914 70%)}
+#hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:10;background:rgba(6,16,32,.86);border:1px solid rgba(34,211,238,.35);color:#e6f1ff;padding:10px 16px;border-radius:12px;font-size:14px;line-height:1.4;width:max-content;max-width:min(92vw,700px);text-align:center;pointer-events:none}
 </style>
 </head>
 <body>
-<div id="load">Cargando la sala…</div>
-<div id="hint">Arrastra para mirar · W A S D para moverte · Clic para usar objetos.<br>En el Quest 3: pulsa VR (sala completa) o AR (la sala aparece en tu cuarto). Usa el gatillo o, sin controles, apunta con la mano y pellizca con índice y pulgar.</div>
+<div id="load">Iniciando centro de operaciones…</div>
+<div id="hint">Arrastra para mirar · W A S D para moverte · Clic para usar objetos.<br>En el Quest 3: pulsa VR o AR. Usa el gatillo o, sin controles, apunta con la mano y pellizca con índice y pulgar.</div>
 <script src="https://cdn.jsdelivr.net/npm/aframe@1.6.0/dist/aframe-v1.6.0.min.js"></script>
-<a-scene renderer="colorManagement:true;antialias:true" xr-mode-ui="enabled:true;XRMode:xr" cursor="rayOrigin:mouse" raycaster="objects:.clickable" loading-screen="enabled:false">
-  <a-entity light="type:ambient;intensity:0.55;color:#b8c6d8"></a-entity>
-  <a-entity light="type:directional;intensity:0.5" position="1 3 2"></a-entity>
-  <a-entity id="alarm" light="type:point;color:#ff3b30;intensity:1.2;distance:9" position="0 2.8 0"></a-entity>
-  <a-sphere position="0 2.93 0" radius="0.09" material="color:#ff3b30;emissive:#ff3b30;emissiveIntensity:0.9" hide-on-enter-ar></a-sphere>
-
-  <!-- Sala (se oculta en AR para ver tu cuarto real) -->
-  <a-plane hide-on-enter-ar rotation="-90 0 0" width="6" height="6" color="#141b24"></a-plane>
-  <a-plane hide-on-enter-ar position="0 3 0" rotation="90 0 0" width="6" height="6" color="#0e141b"></a-plane>
-  <a-plane hide-on-enter-ar position="0 1.5 -3" width="6" height="3" color="#1c2633"></a-plane>
-  <a-plane hide-on-enter-ar position="0 1.5 3" rotation="0 180 0" width="6" height="3" color="#1c2633"></a-plane>
-  <a-plane hide-on-enter-ar position="-3 1.5 0" rotation="0 90 0" width="6" height="3" color="#19222d"></a-plane>
-  <a-plane hide-on-enter-ar position="3 1.5 0" rotation="0 -90 0" width="6" height="3" color="#19222d"></a-plane>
-
-  <!-- Muebles -->
-  <a-box position="0 0.375 -2.45" width="2.2" height="0.75" depth="0.8" color="#2a3340"></a-box>
-  <a-box position="0 1.25 -2.76" width="1.95" height="0.9" depth="0.05" color="#0a0e13"></a-box>
-  <a-box position="0 0.8 -2.76" width="0.2" height="0.1" depth="0.2" color="#0a0e13"></a-box>
-  <a-box position="-2.98 1.6 -0.2" width="0.03" height="1.36" depth="2.28" color="#9aa7b4"></a-box>
-  <a-box position="2.55 0.95 0.75" width="0.6" height="1.9" depth="0.8" color="#1f262f"></a-box>
-  <a-box position="0.6 1.05 2.97" width="1.0" height="2.1" depth="0.06" color="#3a4451"></a-box>
-  <a-box position="0.2 1.05 2.92" width="0.06" height="0.2" depth="0.06" color="#c9d2dc"></a-box>
-  <a-box position="-0.5 1.38 2.97" width="0.6" height="0.92" depth="0.04" color="#0f141a"></a-box>
-
+<a-scene renderer="colorManagement:true;antialias:true" xr-mode-ui="enabled:true;XRMode:xr" cursor="rayOrigin:mouse" raycaster="objects:.clickable" loading-screen="enabled:false" fog="type:exponential;color:#040914;density:0.05">
+  <a-entity light="type:ambient;intensity:0.45;color:#7aa2ff"></a-entity>
+  <a-entity light="type:point;color:#22d3ee;intensity:0.9;distance:8" position="0 2.6 -1"></a-entity>
+  <a-entity light="type:point;color:#fb923c;intensity:0.6;distance:6" position="2.2 2 1"></a-entity>
+  <a-entity id="alarm" light="type:point;color:#f43f5e;intensity:1;distance:9" position="0 2.8 1"></a-entity>
   <a-entity id="rig" position="0 0 0.3">
     <a-entity id="cam" camera look-controls wasd-controls="acceleration:18" position="0 1.6 0"></a-entity>
-    <a-entity laser-controls="hand:left" raycaster="objects:.clickable;far:9;lineColor:#2fd0b5"></a-entity>
-    <a-entity laser-controls="hand:right" raycaster="objects:.clickable;far:9;lineColor:#2fd0b5"></a-entity>
-    <a-entity hand-tracking-controls="hand:left;modelColor:#c9d6e3"></a-entity>
-    <a-entity hand-tracking-controls="hand:right;modelColor:#c9d6e3"></a-entity>
+    <a-entity laser-controls="hand:left" raycaster="objects:.clickable;far:9;lineColor:#22d3ee"></a-entity>
+    <a-entity laser-controls="hand:right" raycaster="objects:.clickable;far:9;lineColor:#22d3ee"></a-entity>
+    <a-entity hand-tracking-controls="hand:left;modelColor:#9fdcff"></a-entity>
+    <a-entity hand-tracking-controls="hand:right;modelColor:#9fdcff"></a-entity>
   </a-entity>
   <a-entity id="world"></a-entity>
 </a-scene>
@@ -58,50 +44,177 @@ html,body{margin:0;height:100%;background:#0b1017;font-family:"Segoe UI",Roboto,
 {
 const $ = s => document.querySelector(s);
 const scene = $('a-scene'), world = $('#world'), cam = $('#cam');
-const F = '"Segoe UI",Roboto,system-ui,sans-serif', MONO = 'Consolas,"Roboto Mono",monospace';
-const C = {bg:'#0f1620', card:'#17212d', hov:'#1f2d3d', sel:'#24405a', ink:'#e8eef5', dim:'#93a4b7', acc:'#2fd0b5', red:'#ff4d4d', amber:'#ffc247'};
-const PX = 600, P = {};
-let nid = 0;
+const HF = '"Exo 2","Segoe UI",Roboto,sans-serif', F = '"Segoe UI",Roboto,system-ui,sans-serif', MONO = 'Consolas,"Roboto Mono",monospace';
+const C = {ink: '#e6f1ff', dim: '#8aa4c4', cy: '#22d3ee', blue: '#3b82f6', grn: '#34d399', org: '#fb923c', red: '#f43f5e', mag: '#e879f9', gold: '#facc15'};
+const PX = 600, P = {}, AR = [];
+let nid = 0, onTop = 0;
 
-/* ---------- Paneles dibujados en canvas (admiten acentos y ñ) ---------- */
-AFRAME.registerComponent('cv', {
-  schema: {type: 'string'},
-  init() {
-    const p = P[this.data];
-    this.el.setObject3D('mesh', p.mesh);
-    if (!p.click) return;
-    this.el.classList.add('clickable');
-    let last = 0;
-    this.el.addEventListener('click', () => { const n = performance.now(); if (n - last < 300) return; last = n; p.click(); });
-    this.el.addEventListener('mouseenter', () => { p.hover = true; p.redraw(); });
-    this.el.addEventListener('mouseleave', () => { p.hover = false; p.redraw(); });
-  }
-});
+/* ================= NIVELES =================
+   mails: [nombre, remitente, asunto, cuerpo, enlace/adjunto, esPhishing]
+   q: pregunta, o: [opción, por qué es incorrecta], ok: índice correcto
+   logs: [hora, ip, evento, nivel 0 normal · 1 sospechoso · 2 grave], srv: servidor comprometido
+   Servidores: 0 Correo 10.0.0.12 · 1 Archivos 10.0.0.23 · 2 Respaldos 10.0.0.31 · 3 Web 10.0.0.47 */
+const LEVELS = [
+ {n: 'Primer turno', r: 'Becario digital', t: 720, pen: 15, eco: '¿Hola? Bonita red tienen. Sería una pena que algo le pasara.',
+  mails: [['Recursos Humanos', 'rh@cafenube.mx', 'Calendario de vacaciones 2027', 'Adjuntamos el calendario aprobado por Dirección. Dudas a la extensión 204.', 'Enlace: intranet.cafenube.mx/vacaciones', 0],
+          ['Soporte TI', 'soporte@cafenube-seguridad.co', 'URGENTE: tu cuenta se bloqueará hoy', 'Detectamos actividad inusual. Confirma tu usuario y contraseña en 30 minutos o perderás el acceso.', 'Enlace: cafenube-seguridad.co/verificar', 1],
+          ['Dirección General', 'direccion@cafenube.mx', 'Junta mensual, jueves 10:00', 'Traigan sus indicadores del mes. Nos vemos en la sala 2.', 'Sin enlaces', 0]],
+  q: 'El servidor nuevo necesita una contraseña de administrador. ¿Cuál es la más segura?',
+  o: [['CafeNube2026', 'Usa el nombre de la empresa y el año: es lo primero que prueba un atacante.'], ['Juan1985!', 'Nombre y año de nacimiento: fácil de adivinar con redes sociales.'], ['qwerty123456', 'Es un patrón de teclado que aparece en todas las listas filtradas.'], ['Taza-Volcán-Lluvia-47', '']], ok: 3,
+  logs: [['08:02', '10.0.0.12', 'Sesión iniciada · mlopez', 0], ['08:14', '10.0.0.31', 'Respaldo completado (2.1 GB)', 0], ['08:20', '10.0.0.23', '214 intentos fallidos · admin', 1], ['08:20', '10.0.0.23', 'Sesión iniciada · admin', 1], ['08:21', '10.0.0.23', 'Proceso raro: svch0st.exe', 2], ['08:21', '10.0.0.23', '3,812 archivos → .locked', 2], ['08:22', '10.0.0.47', 'Antivirus actualizado', 0]], srv: 1,
+  lec: ['Revisa el dominio después de la @ y desconfía de la urgencia.', 'Una frase larga de palabras al azar es más fuerte que una clave corta.', 'Muchos intentos fallidos y luego un acceso exitoso = alerta.']},
+ {n: 'Paquete pendiente', r: 'Guardián en entrenamiento', t: 690, pen: 20, eco: 'Eso fue un calentamiento. Hoy les dejé un regalo.',
+  mails: [['Compras', 'compras@cafenube.mx', 'Orden de café verde #4471 aprobada', 'La orden quedó aprobada. El proveedor entrega el lunes.', 'Enlace: intranet.cafenube.mx/compras', 0],
+          ['Envíos Express', 'entregas@envioss-express.info', 'Tu paquete no pudo entregarse', 'Paga $19 de reenvío hoy o tu paquete será devuelto al remitente.', 'Enlace: envioss-express.info/pago', 1],
+          ['Ana Ruiz', 'aruiz@cafenube.mx', '¿Comemos el viernes?', 'Abrieron un lugar de tacos aquí a la vuelta. ¿Te late?', 'Sin enlaces', 0]],
+  q: 'Encontraste una memoria USB en el estacionamiento con la etiqueta "Nóminas 2027". ¿Qué haces?',
+  o: [['La conecto para ver de quién es', 'Una USB encontrada puede instalar un virus en cuanto la conectas.'], ['La conecto en una computadora vieja', 'Aunque sea vieja, está en la red de la empresa: el virus se propaga.'], ['Se la entrego a TI sin conectarla', ''], ['La formateo y me la quedo', 'Para formatearla tienes que conectarla: el daño ya estaría hecho.']], ok: 2,
+  logs: [['09:00', '10.0.0.47', 'Página web actualizada', 0], ['09:12', '10.0.0.23', 'Sesión iniciada · compras', 0], ['09:30', '10.0.0.12', 'Macro ejecutada de un adjunto', 1], ['09:31', '10.0.0.12', '9,000 correos en 5 minutos', 2], ['09:31', '10.0.0.12', 'Destino: contactos externos', 2], ['09:40', '10.0.0.31', 'Respaldo completado', 0]], srv: 0,
+  lec: ['La paquetería no cobra reenvíos con prisa por correo.', 'Nunca conectes memorias USB encontradas: entrégalas a TI.', 'Un servidor que envía miles de correos de golpe está infectado.']},
+ {n: 'Fuera de la oficina', r: 'Vigía de red', t: 660, pen: 20, eco: 'Sé dónde trabajas. Incluso cuando no estás en la oficina.',
+  mails: [['Nóminas', 'nominas@cafenube-mx.com', 'Actualiza tu cuenta para recibir tu pago', 'Por cambio de banco, captura tu CLABE y tu contraseña antes del viernes.', 'Enlace: cafenube-mx.com/nomina', 1],
+          ['Sistemas', 'sistemas@cafenube.mx', 'Nueva VPN disponible', 'Instala la VPN desde el portal interno antes de trabajar fuera.', 'Enlace: intranet.cafenube.mx/vpn', 0],
+          ['Dirección General', 'direccion@cafenube.mx', 'Felicidades por el trimestre', 'Superamos la meta de ventas. Gracias a todos.', 'Sin enlaces', 0]],
+  q: 'Trabajas desde una cafetería y necesitas entrar al sistema de la empresa. ¿Cómo te conectas?',
+  o: [['Al Wi-Fi abierto "Cafe_Gratis_5G" que apareció sin contraseña', 'Cualquiera puede crear una red con ese nombre para espiarte.'], ['Al Wi-Fi de la cafetería sin VPN: es más rápido', 'En una red pública otros pueden ver lo que envías.'], ['Con la VPN de la empresa encendida', ''], ['Le presto la laptop al mesero para que la configure', 'Nunca entregues tu equipo de trabajo a desconocidos.']], ok: 2,
+  logs: [['02:58', '10.0.0.47', 'Visitas normales al sitio', 0], ['03:10', '10.0.0.23', 'Sesión · practicante, 3 am', 1], ['03:12', '10.0.0.23', 'Descarga de 12 GB: Clientes', 2], ['03:14', '10.0.0.23', 'Envío a servidor externo', 2], ['04:00', '10.0.0.31', 'Respaldo nocturno completado', 0], ['07:55', '10.0.0.12', 'Sesión iniciada · rh', 0]], srv: 1,
+  lec: ['Si te piden contraseña o datos bancarios por correo, es fraude.', 'En redes públicas usa siempre la VPN de la empresa.', 'Descargas enormes de madrugada indican robo de datos.']},
+ {n: 'Factura urgente', r: 'Analista junior', t: 630, pen: 25, eco: 'Tu director nunca contesta el teléfono, ¿verdad?',
+  mails: [['Director General', 'director.cafenube@gmail.com', 'Pago urgente, estoy en junta', 'Paga hoy esta factura al proveedor nuevo. No me llames, estoy ocupado.', 'Adjunto: Factura.pdf', 1],
+          ['Contabilidad', 'conta@cafenube.mx', 'Cierre de mes', 'Recuerden subir sus comprobantes antes del día 30.', 'Enlace: intranet.cafenube.mx/gastos', 0],
+          ['Sistemas', 'sistemas@cafenube.mx', 'Mantenimiento el sábado', 'El sistema estará apagado de 8 a 10 de la mañana.', 'Sin enlaces', 0]],
+  q: 'Tu celular muestra "¿Aprobar inicio de sesión?" pero tú no estás entrando a nada. ¿Qué haces?',
+  o: [['La apruebo para que deje de sonar', 'Le abrirías la puerta a quien ya tiene tu contraseña.'], ['La ignoro y sigo trabajando', 'El atacante seguirá intentando: alguien tiene tu contraseña.'], ['La rechazo y aviso a TI: alguien tiene mi contraseña', ''], ['Apago el celular', 'No resuelve nada: tu contraseña sigue en manos del atacante.']], ok: 2,
+  logs: [['11:02', '10.0.0.12', 'Sesión iniciada · ventas', 0], ['11:15', '10.0.0.47', 'admin entra desde Monterrey', 0], ['11:19', '10.0.0.47', 'admin entra desde otro país', 1], ['11:20', '10.0.0.47', 'Usuario nuevo: soporte2', 2], ['11:22', '10.0.0.47', 'Página principal modificada', 2], ['11:30', '10.0.0.31', 'Respaldo completado', 0]], srv: 3,
+  lec: ['Un directivo no usa correo gratuito para pedir pagos urgentes.', 'Si apruebas un acceso que no pediste, le abres la puerta al atacante.', 'Un usuario en dos países con minutos de diferencia es un intruso.']},
+ {n: 'El QR del cartel', r: 'Cazador de phishing', t: 600, pen: 25, eco: 'Los carteles dicen la verdad… a veces.',
+  mails: [['Facturación', 'facturacion@cafenube.mx', 'Factura de marzo', 'Adjunto la factura del mes para su revisión.', 'Adjunto: Factura_Marzo.pdf', 0],
+          ['Pagos a Proveedores', 'pagos@cafe-nube.mx', 'Factura vencida', 'Abre el archivo adjunto hoy para evitar recargos.', 'Adjunto: Factura_Abril.pdf.exe', 1],
+          ['Ana Ruiz', 'aruiz@cafenube.mx', 'Reporte de ventas', 'Te comparto el reporte para la junta.', 'Adjunto: Ventas_Q1.xlsx', 0]],
+  q: 'En la cocina hay un cartel: "Escanea este QR y cobra tu bono de fin de año". ¿Qué haces?',
+  o: [['Lo escaneo y pongo mi usuario para cobrar', 'Los QR falsos llevan a páginas que roban contraseñas.'], ['Lo escaneo con el celular de un compañero', 'El riesgo es el mismo, solo se lo pasas a otra persona.'], ['Pregunto a Recursos Humanos si es real antes de escanear', ''], ['Le tomo foto y lo comparto en el chat del equipo', 'Así más compañeros caerían en la trampa.']], ok: 2,
+  logs: [['10:00', '10.0.0.23', 'Sesión iniciada · conta', 0], ['10:05', '10.0.0.12', 'Regla nueva en buzón Dirección', 1], ['10:05', '10.0.0.12', 'Reenviar todo a cuenta externa', 2], ['10:06', '10.0.0.12', '312 correos reenviados', 2], ['10:10', '10.0.0.47', 'Visitas normales', 0], ['10:30', '10.0.0.31', 'Respaldo completado', 0]], srv: 0,
+  lec: ['Un archivo que termina en .exe no es un PDF, aunque lo parezca.', 'Antes de escanear un QR, confirma quién lo puso.', 'Una regla que reenvía correos hacia fuera delata una cuenta robada.']},
+ {n: 'Actualización pendiente', r: 'Analista SOC', t: 570, pen: 30, eco: 'Cada actualización que pospones es una puerta que me dejas abierta.',
+  mails: [['Centro de Licencias', 'aviso@licencias-software.top', 'Tu licencia vence hoy', 'Descarga el activador para no perder tus archivos.', 'Enlace: licencias-software.top/activador', 1],
+          ['Sistemas', 'sistemas@cafenube.mx', 'Actualizaciones de esta semana', 'Reinicia tu equipo el viernes para instalar los parches.', 'Enlace: intranet.cafenube.mx/parches', 0],
+          ['Recepción', 'recepcion@cafenube.mx', 'Llegó tu paquete', 'Pasa a recepción por tu caja.', 'Sin enlaces', 0]],
+  q: 'Tu computadora pide reiniciar para instalar actualizaciones de seguridad. ¿Qué haces?',
+  o: [['La pospongo un mes, estoy ocupado', 'Cada día sin parche es una puerta abierta para los atacantes.'], ['Desactivo las actualizaciones', 'Te quedas expuesto a fallas que ya tienen solución.'], ['Guardo mi trabajo y reinicio hoy', ''], ['Bajo la actualización de una página de descargas gratis', 'Esas páginas suelen esconder virus en los instaladores.']], ok: 2,
+  logs: [['13:00', '10.0.0.12', 'Sesión iniciada · rh', 0], ['13:05', '10.0.0.23', 'Sin parches desde hace 400 días', 1], ['13:06', '10.0.0.23', 'Falla conocida aprovechada', 2], ['13:07', '10.0.0.23', 'Proceso minero: CPU al 100%', 2], ['13:10', '10.0.0.47', 'Visitas normales', 0], ['13:30', '10.0.0.31', 'Respaldo completado', 0]], srv: 1,
+  lec: ['Nadie legítimo te pide descargar "activadores".', 'Instala las actualizaciones de seguridad cuanto antes.', 'Un servidor sin parches es el blanco favorito de los atacantes.']},
+ {n: 'Voz conocida', r: 'Detector de engaños', t: 540, pen: 30, eco: 'Las voces se pueden copiar. ¿Seguro sabes con quién hablas?',
+  mails: [['Ana Ruiz', 'aruiz@cafenube.mx.cuentas-seguras.co', 'Cambié de banco', '¿Puedes depositar mi nómina en esta cuenta nueva? Te paso la CLABE.', 'Sin enlaces', 1],
+          ['Ana Ruiz', 'aruiz@cafenube.mx', 'Fotos de la posada', 'Ya subí las fotos a la carpeta compartida.', 'Enlace: intranet.cafenube.mx/fotos', 0],
+          ['Ventas', 'ventas@cafenube.mx', 'Meta del mes', 'Vamos al 87 %. ¡Último empujón!', 'Sin enlaces', 0],
+          ['Calidad', 'calidad@cafenube.mx', 'Cata del jueves', 'Probaremos los nuevos lotes a las 5 pm.', 'Sin enlaces', 0]],
+  q: 'Recibes una llamada con la voz idéntica de tu jefa: pide una transferencia urgente. ¿Qué haces?',
+  o: [['Transfiero: reconozco su voz', 'Hoy la inteligencia artificial clona voces con pocos segundos de audio.'], ['Le pido que me mande un correo y transfiero', 'Si le robaron la cuenta, el correo también será falso.'], ['Cuelgo y le llamo a su número de siempre para confirmar', ''], ['Transfiero la mitad por si acaso', 'La mitad también se pierde.']], ok: 2,
+  logs: [['15:00', '10.0.0.12', 'Sesión iniciada · ventas', 0], ['15:02', '10.0.0.47', 'Archivo subido: foto.php', 1], ['15:03', '10.0.0.47', 'foto.php ejecuta comandos', 2], ['15:04', '10.0.0.47', 'Conexión a IP desconocida', 2], ['15:10', '10.0.0.23', 'Sesión iniciada · conta', 0], ['15:30', '10.0.0.31', 'Respaldo completado', 0]], srv: 3,
+  lec: ['Importa el final del dominio: cafenube.mx.cuentas-seguras.co no es Café Nube.', 'Ante pedidos de dinero, confirma por otro canal que tú elijas.', 'Una "foto" que ejecuta comandos es una puerta trasera.']},
+ {n: 'Permisos de más', r: 'Escudo corporativo', t: 510, pen: 35, eco: 'Ya estoy dentro de algo que tú mismo instalaste.',
+  mails: [['TI Interno', 'ti@cafenube.mx', 'Confirma tu acceso al nuevo portal', 'Entra con tu usuario y contraseña para activar tu cuenta.', 'Enlace: cafenube.mx-acceso.ru/login', 1],
+          ['Encuesta de clima', 'encuesta@cafenube.mx', '¿Cómo te sientes en el trabajo?', 'Responde la encuesta anónima, son 5 minutos.', 'Enlace: intranet.cafenube.mx/encuesta', 0],
+          ['Dirección General', 'direccion@cafenube.mx', 'Bienvenida a nuevos ingresos', 'Demos la bienvenida a Luis y a Marta.', 'Sin enlaces', 0],
+          ['Mantenimiento', 'mantenimiento@cafenube.mx', 'Fumigación', 'El sábado no habrá acceso al edificio.', 'Sin enlaces', 0]],
+  q: 'Una app de linterna pide acceso a tus contactos, micrófono y ubicación. ¿Qué haces?',
+  o: [['Acepto todo: es gratis', 'Lo "gratis" se paga con tus datos.'], ['Acepto solo los contactos', 'Una linterna no necesita tus contactos.'], ['No la instalo: una linterna no necesita esos permisos', ''], ['La instalo en el celular del trabajo', 'Expondrías también los datos de la empresa.']], ok: 2,
+  logs: [['16:00', '10.0.0.12', '3,000 claves comunes probadas', 1], ['16:01', '10.0.0.12', '300 usuarios distintos', 1], ['16:02', '10.0.0.12', 'Acceso exitoso · recepcion', 2], ['16:03', '10.0.0.12', 'recepcion envía 800 correos', 2], ['16:10', '10.0.0.47', 'Visitas normales', 0], ['16:20', '10.0.0.23', 'Sesión iniciada · conta', 0], ['16:30', '10.0.0.31', 'Respaldo completado', 0]], srv: 0,
+  lec: ['El remitente puede parecer real: revisa siempre a dónde va el enlace.', 'Da a cada app solo los permisos que de verdad necesita.', 'Muchas claves comunes contra muchos usuarios es un ataque de rociado.']},
+ {n: 'Cadena de suministro', r: 'Respondedor de incidentes', t: 480, pen: 40, eco: 'Tus proveedores confían en mí. Y tú confías en ellos.',
+  mails: [['Tostadora del Sur', 'facturas@tostadoradelsur.mx', 'Factura 0381', 'Adjuntamos la factura del pedido de octubre.', 'Adjunto: Factura_0381.pdf', 0],
+          ['Tostadora del Sur', 'facturas@tostadora-del-sur.mx', 'Cambio de cuenta bancaria', 'A partir de hoy paguen nuestras facturas a esta cuenta nueva.', 'Adjunto: Nueva_cuenta.pdf', 1],
+          ['Compras', 'compras@cafenube.mx', 'Proveedores 2027', 'Lista actualizada de proveedores autorizados.', 'Enlace: intranet.cafenube.mx/proveedores', 0],
+          ['Ana Ruiz', 'aruiz@cafenube.mx', 'Cumpleaños de Luis', 'Cooperación para el pastel: $50.', 'Sin enlaces', 0]],
+  q: '¿Cuál es la mejor forma de guardar los respaldos de la empresa?',
+  o: [['Solo en la misma computadora', 'Si esa computadora se daña o se cifra, pierdes todo.'], ['En una USB conectada siempre a la PC', 'Un ransomware cifraría también la USB conectada.'], ['Tres copias: dos en medios distintos y una fuera de la oficina', ''], ['No hacen falta si hay antivirus', 'El antivirus no evita robos, incendios ni fallas del equipo.']], ok: 2,
+  logs: [['17:00', '10.0.0.23', 'Actualización de inventario', 0], ['17:01', '10.0.0.23', 'Firma digital no válida', 1], ['17:02', '10.0.0.23', 'Conexión a 45.13.8.2', 2], ['17:03', '10.0.0.23', 'Cuenta oculta creada', 2], ['17:05', '10.0.0.12', 'Correos normales', 0], ['17:10', '10.0.0.47', 'Visitas normales', 0], ['17:30', '10.0.0.31', 'Respaldo completado', 0]], srv: 1,
+  lec: ['Compara dominios con cuidado: un guion lo cambia todo.', 'Regla 3-2-1: tres copias, dos medios, una fuera de la oficina.', 'Una actualización con firma inválida puede venir envenenada.']},
+ {n: 'No todos se van', r: 'Arquitecto de defensa', t: 450, pen: 45, eco: 'No todos los que se van, se van.',
+  mails: [['Paquetería MX', 'avisos@paqueteria-mx.help', 'Reprograma tu entrega', 'Escanea el código QR de la imagen para elegir otra fecha.', 'Imagen con código QR', 1],
+          ['Recursos Humanos', 'rh@cafenube.mx', 'Baja de personal', 'Ayer fue el último día de Juan Pérez. Gracias por todo.', 'Sin enlaces', 0],
+          ['Sistemas', 'sistemas@cafenube.mx', 'Cambio de contraseñas', 'Recuerda cambiar tu contraseña desde el portal interno.', 'Enlace: intranet.cafenube.mx/cuenta', 0],
+          ['Ventas', 'ventas@cafenube.mx', 'Cliente nuevo', 'Firmamos con la cadena de hoteles.', 'Sin enlaces', 0]],
+  q: 'Un compañero que renunció ayer todavía entra al sistema. ¿Qué debió hacerse?',
+  o: [['Nada: es de confianza', 'La confianza no reemplaza los controles de acceso.'], ['Cambiar solo la contraseña del Wi-Fi', 'Sus cuentas del sistema seguirían activas.'], ['Desactivar sus cuentas y accesos el mismo día que se fue', ''], ['Pedirle por favor que ya no entre', 'Una petición no bloquea un acceso.']], ok: 2,
+  logs: [['18:00', '10.0.0.23', 'Sesión iniciada · conta', 0], ['18:04', '10.0.0.12', 'Sesión · jperez (dado de baja)', 1], ['18:05', '10.0.0.12', '600 correos de clientes', 2], ['18:05', '10.0.0.12', 'Reenviados a cuenta personal', 2], ['18:10', '10.0.0.47', 'Visitas normales', 0], ['18:20', '10.0.0.23', 'Reporte mensual generado', 0], ['18:30', '10.0.0.31', 'Respaldo completado', 0]], srv: 0,
+  lec: ['Un QR dentro de un correo esconde el enlace real: desconfía.', 'Cuando alguien se va, sus accesos se cierran ese mismo día.', 'Una cuenta dada de baja que sigue activa es una fuga en curso.']},
+ {n: 'Doble engaño', r: 'Leyenda del SOC', t: 390, pen: 50, eco: 'Me estoy quedando sin trucos. Mentira.',
+  mails: [['Seguridad de cuentas', 'seguridad@cafenube.mx', 'Cambio de contraseña realizado', 'Cambiaste tu contraseña hoy. Si fuiste tú, ignora este correo.', 'Sin enlaces', 0],
+          ['Seguridad de cuentas', 'no-reply@cafenube.mx.restablecer.com', 'Tu contraseña expira en 1 hora', 'Restablécela aquí para no perder el acceso.', 'Enlace: cafenube.mx.restablecer.com', 1],
+          ['Dirección General', 'direccion@cafenube.mx', 'Posada 2027', 'Será el 15 de diciembre. ¡Los esperamos!', 'Sin enlaces', 0],
+          ['Compras', 'compras@cafenube.mx', 'Pedido de tazas', 'Llegan el martes.', 'Sin enlaces', 0]],
+  q: '¿Cuál es la forma más segura de guardar tus contraseñas?',
+  o: [['En un archivo contraseñas.txt en el escritorio', 'Es lo primero que busca un atacante dentro de tu equipo.'], ['Uso la misma para todo y así no la olvido', 'Si se filtra una, se abren todas tus cuentas.'], ['En un gestor de contraseñas con frase maestra y verificación en dos pasos', ''], ['En notas pegadas al monitor', 'Cualquiera que pase por tu lugar puede verlas.']], ok: 2,
+  logs: [['19:00', '10.0.0.12', 'Correos normales', 0], ['19:02', '10.0.0.23', 'Antivirus actualizado', 0], ['19:04', '10.0.0.47', 'Antivirus desactivado', 1], ['19:05', '10.0.0.47', 'Registros de auditoría borrados', 2], ['19:06', '10.0.0.47', 'Tarea oculta cada 5 minutos', 2], ['19:08', '10.0.0.23', 'Sesión iniciada · conta', 0], ['19:15', '10.0.0.12', 'Sesión iniciada · rh', 0], ['19:30', '10.0.0.31', 'Respaldo completado', 0]], srv: 3,
+  lec: ['Un aviso de contraseña con enlace y prisa es la trampa clásica.', 'Usa un gestor de contraseñas y la verificación en dos pasos.', 'Quien apaga el antivirus y borra registros está ocultando algo.']},
+ {n: 'Master de Masters', r: 'Master de Masters', t: 330, pen: 60, eco: 'Solo quedamos tú y yo. Demuéstrame que eres el mejor.',
+  mails: [['Recursos Humanos', 'rh@cafenube.mx.promociones.co', '¡Felicidades por tu ascenso!', 'Descarga tu carta oficial y fírmala hoy mismo.', 'Adjunto: Carta_Ascenso.pdf.exe', 1],
+          ['Recursos Humanos', 'rh@cafenube.mx', 'Evaluaciones anuales', 'Las evaluaciones empiezan la próxima semana.', 'Enlace: intranet.cafenube.mx/evaluacion', 0],
+          ['Seguridad TI', 'seguridad@cafenube.mx', 'Simulacro de incidentes', 'Este mes haremos un simulacro. Sigue el protocolo.', 'Sin enlaces', 0],
+          ['Dirección General', 'direccion@cafenube.mx', 'Gracias', 'Este año fue difícil y lo superamos juntos.', 'Sin enlaces', 0]],
+  q: 'El ransomware de ECO está cifrando la red. ¿Qué haces primero?',
+  o: [['Pago el rescate de inmediato', 'Pagar no garantiza recuperar nada y financia más ataques.'], ['Apago todo y no le digo a nadie', 'Ocultarlo retrasa la respuesta y empeora el daño.'], ['Aíslo los equipos afectados y aviso al equipo de respuesta', ''], ['Borro los registros para que no se note', 'Borras la evidencia que necesitas para investigar.']], ok: 2,
+  logs: [['23:50', '10.0.0.12', 'Correos normales', 0], ['23:52', '10.0.0.47', 'Visitas normales', 0], ['23:54', '10.0.0.23', 'Inicio · admin desde VPN', 1], ['23:55', '10.0.0.23', 'Antivirus desactivado', 1], ['23:56', '10.0.0.23', 'Copias sombra eliminadas', 2], ['23:57', '10.0.0.23', 'Archivos → .eco', 2], ['23:58', '10.0.0.23', 'Nota: "ECO estuvo aquí"', 2], ['23:59', '10.0.0.31', 'Respaldo completado', 0]], srv: 1,
+  lec: ['Un ascenso de verdad no llega en un .exe desde un dominio extraño.', 'Primero aislar y avisar; nunca pagar ni ocultar.', 'Borrar copias y cambiar extensiones es la firma del ransomware.']}
+];
+LEVELS.forEach((L, i) => { L.hint = i < 6; L.color = i < 5; L.shuffle = i >= 8; });
+const SRV = [['Correo', '10.0.0.12'], ['Archivos', '10.0.0.23'], ['Respaldos', '10.0.0.31'], ['Web', '10.0.0.47']];
+const STN = ['Correo', 'Decisión', 'Servidor'];
+
+/* ================= Progreso guardado ================= */
+let prog = {done: 0};
+try { prog = Object.assign(prog, JSON.parse(localStorage.getItem('codigoRojo.v1') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('codigoRojo.v1', JSON.stringify(prog)); } catch (e) {} };
+
+/* ================= Utilidades de dibujo ================= */
 function panel(parent, w, h, pos, rot, draw, click) {
   const id = 'p' + (nid++), c = document.createElement('canvas');
   c.width = Math.round(w * PX); c.height = Math.round(h * PX);
   const ctx = c.getContext('2d'), tex = new THREE.CanvasTexture(c);
   if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: tex, transparent: true}));
-  const p = {mesh, click, hover: false, redraw() { ctx.clearRect(0, 0, c.width, c.height); draw(ctx, c.width, c.height, p); tex.needsUpdate = true; }};
+  tex.anisotropy = 8;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: tex, transparent: true, depthWrite: false}));
+  if (onTop) { mesh.material.depthTest = false; mesh.renderOrder = onTop; }
+  const p = {mesh, click, hover: false, base: pos.split(' ').map(Number),
+    redraw() { ctx.clearRect(0, 0, c.width, c.height); draw(ctx, c.width, c.height, p); tex.needsUpdate = true; }};
   P[id] = p; p.redraw();
   const el = document.createElement('a-entity');
   el.setAttribute('position', pos); el.setAttribute('rotation', rot || '0 0 0'); el.setAttribute('cv', id);
   parent.appendChild(el); p.el = el;
   return p;
 }
-function box(x, X, Y, W, H, r, fill, stroke) {
-  x.beginPath(); x.roundRect(X, Y, W, H, r);
-  if (fill) { x.fillStyle = fill; x.fill(); }
-  if (stroke) { x.strokeStyle = stroke; x.lineWidth = 5; x.stroke(); }
+function show(p, on) {
+  const o = p.el.object3D; o.visible = on;
+  if (on) o.position.set(p.base[0], p.base[1], p.base[2]); else o.position.set(0, -100, 0);
 }
-function txt(x, s, X, Y, size, color, weight, align, font) {
+function rr(x, X, Y, W, H, r) { x.beginPath(); x.roundRect(X, Y, W, H, r); }
+function glass(x, W, H, accent, o) {
+  o = o || {};
+  const a = o.a == null ? 0.82 : o.a, r = o.r || 22, m = o.m == null ? 10 : o.m;
+  const g = x.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, `rgba(18,44,84,${a})`); g.addColorStop(1, `rgba(5,13,30,${a})`);
+  x.save(); x.shadowColor = accent; x.shadowBlur = o.glow == null ? 22 : o.glow;
+  rr(x, m, m, W - 2 * m, H - 2 * m, r); x.fillStyle = g; x.fill(); x.restore();
+  x.save(); x.globalAlpha = 0.9; x.lineWidth = 3; x.strokeStyle = accent; rr(x, m, m, W - 2 * m, H - 2 * m, r); x.stroke(); x.restore();
+  const hl = x.createLinearGradient(m, 0, W - m, 0);
+  hl.addColorStop(0, 'rgba(255,255,255,0)'); hl.addColorStop(0.5, 'rgba(180,240,255,.55)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = hl; x.fillRect(m + r, m + 3, W - 2 * (m + r), 2);
+}
+function pill(x, W, H, col, hover, txtCol, label, size) {
+  x.save(); x.shadowColor = col; x.shadowBlur = hover ? 34 : 18;
+  const g = x.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, hover ? '#ffffff' : col); g.addColorStop(0.15, col); g.addColorStop(1, col);
+  rr(x, 10, 10, W - 20, H - 20, (H - 20) / 2); x.fillStyle = g; x.fill(); x.restore();
+  txt(x, label, W / 2, H / 2 - size * 0.6, size, txtCol || '#031018', 800, 'center', HF);
+}
+function txt(x, s, X, Y, size, color, weight, align, font, glow) {
   x.font = `${weight || 400} ${size}px ${font || F}`; x.fillStyle = color;
-  x.textAlign = align || 'left'; x.textBaseline = 'top'; x.fillText(s, X, Y);
+  x.textAlign = align || 'left'; x.textBaseline = 'top';
+  if (glow) { x.save(); x.shadowColor = glow; x.shadowBlur = 18; x.fillText(s, X, Y); x.restore(); } else x.fillText(s, X, Y);
 }
-function wrap(x, s, X, Y, maxW, size, color, weight, font) {
-  x.font = `${weight || 400} ${size}px ${font || F}`; x.fillStyle = color; x.textAlign = 'left'; x.textBaseline = 'top';
+function wrap(x, s, X, Y, maxW, size, color, weight, font, align) {
+  x.font = `${weight || 400} ${size}px ${font || F}`; x.fillStyle = color; x.textAlign = align || 'left'; x.textBaseline = 'top';
   let line = '';
   for (const w of s.split(' ')) {
     const t = line ? line + ' ' + w : w;
@@ -110,252 +223,402 @@ function wrap(x, s, X, Y, maxW, size, color, weight, font) {
   if (line) { x.fillText(line, X, Y); Y += size * 1.3; }
   return Y;
 }
-
-/* ---------- Contenido de los acertijos ---------- */
-const MAILS = [
-  {quien: 'Recursos Humanos', de: 'rh@cafenube.mx', asunto: 'Calendario de vacaciones 2027', cuerpo: 'Hola, equipo: adjuntamos el calendario aprobado por Dirección. Cualquier duda, a la extensión 204.', link: 'intranet.cafenube.mx/vacaciones', phish: false},
-  {quien: 'Soporte TI', de: 'soporte@cafenube-seguridad.co', asunto: 'URGENTE: tu cuenta se bloqueará hoy', cuerpo: 'Detectamos actividad inusual. Confirma tu usuario y contraseña en los próximos 30 minutos o perderás el acceso.', link: 'cafenube-seguridad.co/verificar', phish: true},
-  {quien: 'Dirección General', de: 'direccion@cafenube.mx', asunto: 'Junta mensual, jueves 10:00', cuerpo: 'Recuerden traer sus indicadores del mes. Nos vemos en la sala 2.', link: 'sin enlaces', phish: false}
-];
-const PWS = [
-  {s: 'CafeNube2026', why: 'Contiene el nombre de la empresa y el año: es lo primero que prueba un atacante.'},
-  {s: 'Juan1985!', why: 'Nombre y año de nacimiento: fácil de adivinar con redes sociales.'},
-  {s: 'qwerty123456', why: 'Patrón de teclado que aparece en todas las listas de contraseñas filtradas.'},
-  {s: 'Taza-Volcán-Lluvia-47', why: ''}
-];
-const PWOK = 3;
-const SRV = [
-  {ip: '10.0.0.12', n: 'Correo', why: 'El servidor de correo estaba sano: cortaste la comunicación de toda la empresa.'},
-  {ip: '10.0.0.23', n: 'Archivos', why: ''},
-  {ip: '10.0.0.31', n: 'Respaldos', why: 'Desconectaste los respaldos: son justo lo que necesitas para recuperarte.'},
-  {ip: '10.0.0.47', n: 'Web', why: 'El servidor web no muestra actividad sospechosa en el registro.'}
-];
-const SRVOK = 1;
-const LOGS = [
-  ['08:02:11', '10.0.0.12', 'Sesión iniciada · usuario mlopez', C.dim],
-  ['08:14:37', '10.0.0.31', 'Respaldo completado (2.1 GB)', C.dim],
-  ['08:20:05', '10.0.0.23', '214 intentos fallidos · admin', C.amber],
-  ['08:20:09', '10.0.0.23', 'Sesión iniciada · usuario admin', C.amber],
-  ['08:21:40', '10.0.0.23', 'Proceso desconocido svch0st.exe', C.red],
-  ['08:21:41', '10.0.0.23', '3,812 archivos/min → .locked', C.red],
-  ['08:22:02', '10.0.0.47', 'Antivirus actualizado', C.dim]
-];
-
-const LV = [{n: 'Fácil', t: 720, pen: 20}, {n: 'Normal', t: 600, pen: 30}, {n: 'Difícil', t: 360, pen: 45}];
-let S;
-function reset(lv) {
-  S = {lv, phase: S ? S.phase : 'intro', left: LV[lv].t, err: 0, sel: -1, dig: [0, 0, 0].map(() => 1 + Math.floor(Math.random() * 9)),
-       got: [false, false, false], msg: ['', '', ''], bad: {pw: -1, srv: -1}, code: '', kmsg: '', t0: 0, used: 0};
+function canvasTex(w, h, draw, rep) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
+  if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); }
+  t.anisotropy = 8; return t;
 }
-reset(1);
-const live = () => S.phase === 'play';
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 
-/* ---------- Sonido ---------- */
-let ac;
-function beep(f, d) {
-  try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain();
-    o.frequency.value = f; o.type = 'square'; g.gain.value = 0.05; o.connect(g); g.connect(ac.destination);
-    o.start(); o.stop(ac.currentTime + d); } catch (e) {}
-}
-const good = () => { beep(660, 0.08); setTimeout(() => beep(990, 0.12), 90); };
-function penalty(i, m) { const pen = LV[S.lv].pen; S.left = Math.max(0, S.left - pen); S.err++; if (i >= 0) S.msg[i] = m + ' −' + pen + ' s'; else S.kmsg = m + ' · −' + pen + ' s'; beep(150, 0.3); drawClocks(); if (S.left === 0) end('lose'); }
+/* ================= Componentes ================= */
+AFRAME.registerComponent('cv', {
+  schema: {type: 'string'},
+  init() {
+    const p = P[this.data];
+    this.el.setObject3D('mesh', p.mesh);
+    if (!p.click) return;
+    this.el.classList.add('clickable');
+    let last = 0;
+    this.el.addEventListener('click', () => { const n = performance.now(); if (n - last < 300) return; last = n; startAudio(); p.click(); });
+    this.el.addEventListener('mouseenter', () => { p.hover = true; p.redraw(); });
+    this.el.addEventListener('mouseleave', () => { p.hover = false; p.redraw(); });
+  }
+});
 
-/* ---------- Relojes (uno por pared) ---------- */
+AFRAME.registerComponent('room', {
+  init() {
+    const o = this.el.object3D;
+    const add = (g, m, p, r, ar) => { const me = new THREE.Mesh(g, m); me.position.set(p[0], p[1], p[2]); if (r) me.rotation.set(r[0], r[1], r[2]); o.add(me); if (ar) AR.push(me); return me; };
+    const basic = (c, op) => new THREE.MeshBasicMaterial({color: c, transparent: op != null, opacity: op == null ? 1 : op});
+    const steel = c => new THREE.MeshStandardMaterial({color: c, metalness: 0.7, roughness: 0.3});
+    const PI = Math.PI;
+    const floorT = canvasTex(1024, 1024, (x, W) => {
+      x.fillStyle = '#040a16'; x.fillRect(0, 0, W, W);
+      x.strokeStyle = 'rgba(34,211,238,.45)'; x.lineWidth = 3; x.shadowColor = '#22d3ee'; x.shadowBlur = 12;
+      for (let i = 0; i <= 8; i++) { x.beginPath(); x.moveTo(i * 128, 0); x.lineTo(i * 128, W); x.stroke(); x.beginPath(); x.moveTo(0, i * 128); x.lineTo(W, i * 128); x.stroke(); }
+    }, [3, 3]);
+    add(new THREE.PlaneGeometry(6, 6), new THREE.MeshStandardMaterial({map: floorT, emissiveMap: floorT, emissive: 0xffffff, emissiveIntensity: 0.55, metalness: 0.6, roughness: 0.35}), [0, 0, 0], [-PI / 2, 0, 0], 1);
+    const wallT = canvasTex(512, 512, (x, W, H) => {
+      const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#081428'); g.addColorStop(1, '#040a16');
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      x.fillStyle = 'rgba(120,180,255,.07)'; for (let i = 0; i < 4; i++) x.fillRect(i * 128 + 126, 0, 2, H);
+      x.save(); x.shadowColor = '#22d3ee'; x.shadowBlur = 10; x.fillStyle = 'rgba(34,211,238,.5)'; x.fillRect(0, H * 0.28, W, 3); x.restore();
+      x.fillStyle = 'rgba(251,146,60,.25)'; x.fillRect(0, H * 0.3, W, 1);
+    }, [3, 1]);
+    const wm = new THREE.MeshStandardMaterial({map: wallT, emissiveMap: wallT, emissive: 0xffffff, emissiveIntensity: 0.5, metalness: 0.3, roughness: 0.6});
+    add(new THREE.PlaneGeometry(6, 3), wm, [0, 1.5, -3], null, 1);
+    add(new THREE.PlaneGeometry(6, 3), wm, [0, 1.5, 3], [0, PI, 0], 1);
+    add(new THREE.PlaneGeometry(6, 3), wm, [-3, 1.5, 0], [0, PI / 2, 0], 1);
+    add(new THREE.PlaneGeometry(6, 3), wm, [3, 1.5, 0], [0, -PI / 2, 0], 1);
+    add(new THREE.PlaneGeometry(6, 6), basic('#02050c'), [0, 3, 0], [PI / 2, 0, 0], 1);
+    const strip = (w, h, d, p, c, ar) => add(new THREE.BoxGeometry(w, h, d), basic(c), p, null, ar);
+    [-2.99, 2.99].forEach(z => { strip(6, 0.015, 0.015, [0, 0.01, z], C.cy, 1); strip(6, 0.015, 0.015, [0, 2.99, z], C.cy, 1); });
+    [-2.99, 2.99].forEach(xx => { strip(0.015, 0.015, 6, [xx, 0.01, 0], C.cy, 1); strip(0.015, 0.015, 6, [xx, 2.99, 0], C.cy, 1); });
+    [[-2.99, -2.99], [2.99, -2.99], [-2.99, 2.99], [2.99, 2.99]].forEach(([xx, z]) => strip(0.015, 3, 0.015, [xx, 1.5, z], C.blue, 1));
+    // Escritorio y monitor
+    add(new THREE.BoxGeometry(2.2, 0.06, 0.8), steel('#0d1a30'), [0, 0.75, -2.45]);
+    add(new THREE.BoxGeometry(1.6, 0.72, 0.5), steel('#070f1e'), [0, 0.36, -2.55]);
+    strip(2.2, 0.012, 0.012, [0, 0.785, -2.05], C.cy);
+    add(new THREE.BoxGeometry(1.95, 0.9, 0.04), steel('#03070f'), [0, 1.25, -2.78]);
+    add(new THREE.PlaneGeometry(2.05, 1.0), basic(C.cy, 0.22), [0, 1.25, -2.81]);
+    add(new THREE.BoxGeometry(0.12, 0.08, 0.12), steel('#03070f'), [0, 0.8, -2.76]);
+    // Respaldo luminoso de pizarrón y registros
+    add(new THREE.PlaneGeometry(2.36, 1.44), basic(C.blue, 0.18), [-2.975, 1.6, -0.2], [0, PI / 2, 0]);
+    add(new THREE.PlaneGeometry(1.62, 1.12), basic(C.org, 0.15), [2.975, 1.65, -0.9], [0, -PI / 2, 0]);
+    // Rack
+    add(new THREE.BoxGeometry(0.6, 1.9, 0.8), steel('#081226'), [2.55, 0.95, 0.75]);
+    strip(0.012, 1.9, 0.012, [2.245, 0.95, 0.35], C.cy); strip(0.012, 1.9, 0.012, [2.245, 0.95, 1.15], C.cy);
+    // Puerta y teclado
+    add(new THREE.BoxGeometry(1.0, 2.1, 0.06), steel('#0b1630'), [0.6, 1.05, 2.97]);
+    strip(0.015, 2.12, 0.015, [0.09, 1.06, 2.935], C.org); strip(0.015, 2.12, 0.015, [1.11, 1.06, 2.935], C.org);
+    strip(1.04, 0.015, 0.015, [0.6, 2.12, 2.935], C.org); strip(0.006, 2.0, 0.006, [0.6, 1.02, 2.935], C.cy);
+    add(new THREE.BoxGeometry(0.05, 0.22, 0.05), steel('#9fb4cc'), [0.22, 1.05, 2.92]);
+    add(new THREE.BoxGeometry(0.62, 0.96, 0.04), steel('#03070f'), [-0.5, 1.38, 2.97]);
+    add(new THREE.PlaneGeometry(0.7, 1.04), basic(C.cy, 0.2), [-0.5, 1.38, 2.985], [0, PI, 0]);
+    add(new THREE.PlaneGeometry(1.0, 1.0), basic(C.mag, 0.12), [-1.75, 1.5, 2.975], [0, PI, 0]);
+    // ECO: holograma del atacante en el techo
+    const eco = new THREE.Group(); eco.position.set(0, 2.45, 0.3);
+    eco.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 1), new THREE.MeshBasicMaterial({color: C.mag, wireframe: true, transparent: true, opacity: 0.8})));
+    eco.add(new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 12), basic(C.mag)));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.005, 8, 64), basic(C.cy, 0.8)); ring.rotation.x = PI / 2; eco.add(ring);
+    o.add(eco); this.eco = eco; this.ring = ring;
+    // Partículas
+    const N = 280, pos = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - 0.5) * 5.6; pos[i * 3 + 1] = 0.1 + Math.random() * 2.8; pos[i * 3 + 2] = (Math.random() - 0.5) * 5.6; }
+    const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    this.pts = new THREE.Points(pg, new THREE.PointsMaterial({map: canvasTex(64, 64, (x, W) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.3, 'rgba(160,240,255,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, W); }), color: 0x67e8f9, size: 0.035, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending}));
+    o.add(this.pts);
+  },
+  tick(t, dt) {
+    if (still || !dt) return;
+    this.eco.rotation.y += dt * 0.0006; this.eco.children[0].rotation.x += dt * 0.0004;
+    this.ring.rotation.z -= dt * 0.001;
+    const s = 1 + 0.06 * Math.sin(t * 0.003); this.eco.children[1].scale.set(s, s, s);
+    const a = this.pts.geometry.attributes.position;
+    for (let i = 1; i < a.array.length; i += 3) { a.array[i] += dt * 0.00006; if (a.array[i] > 2.9) a.array[i] = 0.1; }
+    a.needsUpdate = true;
+  }
+});
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+world.setAttribute('room', '');
+
+/* ================= Sonido ================= */
+let ac, drone;
+function startAudio() {
+  try {
+    ac = ac || new AudioContext();
+    if (ac.state === 'suspended') ac.resume();
+    if (drone) return;
+    drone = ac.createGain(); drone.gain.value = 0.018; const lp = ac.createBiquadFilter(); lp.frequency.value = 300;
+    [55, 55.6, 82.4].forEach(f => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(lp); o.start(); });
+    lp.connect(drone); drone.connect(ac.destination);
+  } catch (e) {}
+}
+function beep(f, d, type) {
+  try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = f; o.type = type || 'sine'; g.gain.setValueAtTime(0.08, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + d);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch (e) {}
+}
+const good = () => { beep(660, 0.12); setTimeout(() => beep(990, 0.18), 90); };
+
+/* ================= Estado de la partida ================= */
+let S;
+function newLevel(i) {
+  const L = LEVELS[i];
+  S = {i, L, phase: 'brief', left: L.t, err: 0, sel: -1, dig: [0, 0, 0].map(() => 1 + Math.floor(Math.random() * 9)),
+       ord: [0, 1, 2], mo: shuffle(L.mails.map((m, k) => k)), qo: shuffle([0, 1, 2, 3]),
+       got: [false, false, false], msg: ['', '', ''], bad: {q: -1, srv: -1}, code: '', kmsg: '', t0: 0};
+  if (L.shuffle) do { S.ord = shuffle([0, 1, 2]); } while (S.ord.join('') === '012');
+}
+newLevel(Math.min(prog.done, 11)); S.phase = 'home';
+const live = () => S.phase === 'play';
+function penalty(i, m) {
+  const pen = S.L.pen; S.left = Math.max(0, S.left - pen); S.err++;
+  if (i >= 0) S.msg[i] = m + ' −' + pen + ' s'; else S.kmsg = m + ' · −' + pen + ' s';
+  beep(140, 0.35, 'square'); drawClocks(); if (S.left === 0) end('lose');
+}
+
+/* ================= Relojes holográficos ================= */
 const clocks = [];
 function drawClock(x, W, H) {
-  const win = S.phase === 'win';
-  box(x, 4, 4, W - 8, H - 8, 18, win ? '#0f2a24' : '#2a0f12', win ? C.acc : C.red);
-  txt(x, win ? 'AMENAZA CONTENIDA' : 'RANSOMWARE', W / 2, 18, 28, win ? C.acc : '#ff9a9a', 600, 'center');
-  txt(x, fmt(S.left), W / 2, 56, 96, win ? C.acc : C.red, 700, 'center', MONO);
+  const win = S.phase === 'win' || S.phase === 'master', f = S.left / S.L.t;
+  const col = win ? C.grn : f > 0.5 ? C.cy : f > 0.25 ? C.org : C.red;
+  glass(x, W, H, col, {r: 26});
+  const cx = 92, cy = H / 2, R = 58;
+  x.lineWidth = 12; x.strokeStyle = 'rgba(138,164,196,.2)'; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.stroke();
+  x.save(); x.shadowColor = col; x.shadowBlur = 16; x.strokeStyle = col; x.lineCap = 'round';
+  x.beginPath(); x.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.001, win ? 1 : f)); x.stroke(); x.restore();
+  txt(x, Math.round((win ? 1 : f) * 100) + '%', cx, cy - 16, 30, C.ink, 800, 'center', HF);
+  txt(x, (win ? 'AMENAZA CONTENIDA' : 'NIVEL ' + (S.i + 1) + ' · INTEGRIDAD DE LA RED'), 180, 30, 22, C.dim, 600, 'left', HF);
+  txt(x, fmt(S.left), 180, 62, 84, col, 700, 'left', MONO, col);
 }
 function drawClocks() { clocks.forEach(c => c.redraw()); }
-[['0 2.3 -2.97', '0 0 0'], ['-2.95 2.55 -0.2', '0 90 0'], ['2.95 2.5 -0.1', '0 -90 0'], ['0 2.5 2.95', '0 180 0']]
-  .forEach(([p, r]) => clocks.push(panel(world, 1.0, 0.3, p, r, drawClock)));
+[['0 2.32 -2.96', '0 0 0'], ['-2.95 2.6 -0.2', '0 90 0'], ['2.95 2.55 -0.9', '0 -90 0'], ['0 2.55 2.94', '0 180 0']]
+  .forEach(([p, r]) => clocks.push(panel(world, 0.95, 0.3, p, r, drawClock)));
 
-/* ---------- Estación 1: correos (frente) ---------- */
-panel(world, 0.88, 0.1, '-0.47 1.61 -2.72', '', (x, W, H) => {
-  box(x, 0, 0, W, H, 10, '#0b2233');
-  txt(x, 'Bandeja de entrada · 3 sin leer', 18, 14, 28, C.ink, 600);
+/* ================= Estación 1: correos (frente) ================= */
+const mailHead = panel(world, 0.88, 0.1, '-0.47 1.615 -2.74', '', (x, W, H) => {
+  glass(x, W, H, C.cy, {r: 14, m: 6, glow: 10});
+  txt(x, 'Bandeja de entrada · ' + S.L.mails.length + ' sin leer', 22, 18, 26, C.ink, 600, 'left', HF);
 });
-const rows = MAILS.map((m, i) => panel(world, 0.88, 0.19, `-0.47 ${1.47 - i * 0.21} -2.72`, '', (x, W, H, p) => {
-  box(x, 0, 0, W, H, 12, S.sel === i ? C.sel : p.hover ? C.hov : C.card, S.sel === i ? C.acc : null);
-  x.fillStyle = S.sel === i ? C.acc : C.amber; x.beginPath(); x.arc(30, 40, 9, 0, 7); x.fill();
-  txt(x, m.quien, 52, 22, 32, C.ink, 700);
-  txt(x, m.asunto, 52, 66, 27, C.dim);
-}, () => { if (!live()) return; S.sel = i; beep(500, 0.04); rows.forEach(r => r.redraw()); detail.redraw(); }));
-const detail = panel(world, 0.88, 0.58, '0.47 1.33 -2.72', '', (x, W, H) => {
-  box(x, 0, 0, W, H, 14, C.card);
-  const m = MAILS[S.sel];
+const rows = [0, 1, 2, 3].map(k => panel(world, 0.88, 0.15, `-0.47 ${(1.49 - k * 0.155).toFixed(3)} -2.74`, '', (x, W, H, p) => {
+  const m = S.L.mails[S.mo[k]]; if (!m) return;
+  const sel = S.sel === S.mo[k];
+  glass(x, W, H, sel ? C.cy : p.hover ? C.blue : 'rgba(59,130,246,.45)', {r: 14, m: 6, glow: sel ? 20 : 6, a: sel ? 0.9 : 0.75});
+  x.fillStyle = sel ? C.cy : C.org; x.beginPath(); x.arc(32, 32, 8, 0, 7); x.fill();
+  txt(x, m[0], 52, 16, 28, C.ink, 700);
+  txt(x, m[2], 52, 52, 23, C.dim);
+}, () => { if (!live() || !S.L.mails[S.mo[k]]) return; S.sel = S.mo[k]; beep(520, 0.05); rows.forEach(r => r.redraw()); detail.redraw(); }));
+const detail = panel(world, 0.88, 0.58, '0.47 1.33 -2.74', '', (x, W, H) => {
+  glass(x, W, H, C.cy, {r: 18});
+  const m = S.L.mails[S.sel];
   if (!m) {
-    txt(x, 'Correo de Valeria López', 28, 28, 30, C.ink, 700);
-    wrap(x, 'Selecciona un mensaje para leerlo. Uno de ellos es phishing: revisa el remitente completo y a dónde lleva el enlace antes de confiar.', 28, 80, W - 56, 27, C.dim);
+    txt(x, 'Correo de Valeria López', 30, 30, 30, C.ink, 800, 'left', HF);
+    wrap(x, S.L.hint ? 'Uno de estos mensajes es falso. Revisa el remitente completo y a dónde lleva el enlace o adjunto antes de confiar.' : 'Uno de estos mensajes es falso. Ya sabes qué revisar.', 30, 82, W - 60, 25, C.dim);
   } else {
-    txt(x, 'De: ' + m.de, 28, 20, 23, C.dim);
-    let y = wrap(x, m.asunto, 28, 54, W - 56, 28, C.ink, 700);
-    y = wrap(x, m.cuerpo, 28, y + 6, W - 56, 23, C.ink);
-    txt(x, 'Enlace: ' + m.link, 28, y + 6, 22, '#7cc4ff');
-    if (!S.got[0] && S.msg[0]) wrap(x, S.msg[0], 28, y + 42, W - 56, 21, C.red, 600);
+    txt(x, 'De: ' + m[1], 30, 24, 22, C.dim);
+    let y = wrap(x, m[2], 30, 56, W - 60, 28, C.ink, 700);
+    y = wrap(x, m[3], 30, y + 6, W - 60, 23, C.ink);
+    txt(x, m[4], 30, y + 6, 22, '#7dd3fc');
+    if (!S.got[0] && S.msg[0]) wrap(x, S.msg[0], 30, y + 42, W - 60, 21, C.red, 600);
   }
-  if (S.got[0]) { box(x, 20, H - 74, W - 40, 60, 12, '#0f2a24'); txt(x, 'Dígito 1 recuperado: ' + S.dig[0], W / 2, H - 62, 30, C.acc, 700, 'center'); }
-  else if (S.msg[0] && !m) wrap(x, S.msg[0], 28, H - 70, W - 56, 23, C.red, 600);
+  if (S.got[0]) { rr(x, 24, H - 80, W - 48, 60, 14); x.fillStyle = 'rgba(52,211,153,.15)'; x.fill(); txt(x, 'Dígito recuperado: ' + S.dig[0], W / 2, H - 66, 30, C.grn, 800, 'center', HF, C.grn); }
+  else if (S.msg[0] && !m) wrap(x, S.msg[0], 30, H - 74, W - 60, 23, C.red, 600);
 });
-const report = panel(world, 0.62, 0.12, '0.47 0.94 -2.72', '', (x, W, H, p) => {
-  const ok = S.got[0];
-  box(x, 4, 4, W - 8, H - 8, 16, ok ? '#0f2a24' : p.hover ? '#c23434' : '#9e2a2a', ok ? C.acc : null);
-  txt(x, ok ? 'Phishing reportado ✓' : 'Reportar como phishing', W / 2, 22, 29, ok ? C.acc : '#fff', 700, 'center');
+const report = panel(world, 0.62, 0.13, '0.47 0.935 -2.74', '', (x, W, H, p) => {
+  if (S.got[0]) pill(x, W, H, C.grn, false, '#031018', 'Phishing reportado ✓', 30);
+  else pill(x, W, H, C.red, p.hover, '#fff', 'Reportar como phishing', 30);
 }, () => {
   if (!live() || S.got[0]) return;
   if (S.sel < 0) { S.msg[0] = 'Primero abre un correo.'; beep(300, 0.1); }
-  else if (MAILS[S.sel].phish) { S.got[0] = true; good(); }
-  else penalty(0, 'Ese correo es legítimo: el dominio es cafenube.mx.');
+  else if (S.L.mails[S.sel][5]) { S.got[0] = true; good(); }
+  else penalty(0, 'Ese correo es legítimo. Revisa el final del dominio y el enlace.');
   detail.redraw(); report.redraw(); board.redraw();
 });
 
-/* ---------- Estación 2: contraseñas (izquierda) ---------- */
+/* ================= Estación 2: decisión (izquierda) ================= */
 const wb = panel(world, 2.2, 1.3, '-2.955 1.6 -0.2', '0 90 0', (x, W, H) => {
-  box(x, 0, 0, W, H, 10, '#eef2f5');
-  txt(x, 'Política de contraseñas de Café Nube', 40, 30, 54, '#1a2330', 700);
-  ['Mínimo 16 caracteres.', 'Sin nombres, fechas ni el nombre de la empresa.', 'No debe aparecer en listas de contraseñas filtradas.']
-    .forEach((r, i) => txt(x, '✔  ' + r, 50, 110 + i * 50, 36, '#24364a'));
-  txt(x, 'El servidor nuevo necesita una clave de administrador. Toca la única nota que cumple.', 40, 275, 32, '#5a6b7d', 600);
-  if (S.got[1]) txt(x, 'Dígito 2 recuperado: ' + S.dig[1], 40, 345, 44, '#0c8a74', 700);
-  else if (S.msg[1]) wrap(x, S.msg[1], 40, 335, W - 80, 32, '#c0392b', 600);
+  glass(x, W, H, C.blue, {r: 26});
+  txt(x, 'DECISIÓN CRÍTICA', 50, 40, 28, C.cy, 800, 'left', HF, C.cy);
+  wrap(x, S.L.q, 50, 92, W - 100, 40, C.ink, 700, HF);
+  if (S.got[1]) txt(x, 'Dígito recuperado: ' + S.dig[1], 50, 380, 42, C.grn, 800, 'left', HF, C.grn);
+  else if (S.msg[1]) wrap(x, S.msg[1], 50, 370, W - 100, 30, C.red, 600);
+  else txt(x, 'Toca la opción correcta.', 50, 380, 28, C.dim, 600);
 });
-const notes = PWS.map((n, i) => panel(world, 0.46, 0.3, `-2.93 1.2 ${-0.2 + [0.78, 0.26, -0.26, -0.78][i]}`, '0 90 0', (x, W, H, p) => {
-  const ok = S.got[1] && i === PWOK, bad = S.bad.pw === i;
-  box(x, 0, 0, W, H, 6, ok ? '#9ff0d8' : bad ? '#ffb3ad' : p.hover ? '#ffe68a' : '#ffd95a');
-  x.fillStyle = 'rgba(0,0,0,.08)'; x.fillRect(0, 0, W, 22);
-  const ln = n.s.length > 12 ? n.s.replace(/-(?=[^-]*-[^-]*$)/, '-\n').split('\n') : [n.s];
-  let fs = 46; x.font = `700 ${fs}px ${MONO}`;
-  while (fs > 20 && Math.max(...ln.map(l => x.measureText(l).width)) > W - 36) { fs -= 2; x.font = `700 ${fs}px ${MONO}`; }
-  ln.forEach((l, k) => txt(x, l, W / 2, H / 2 + 8 - ln.length * fs * 0.6 + k * fs * 1.2, fs, '#2b2410', 700, 'center', MONO));
+const cards = [0, 1, 2, 3].map(k => panel(world, 0.5, 0.36, `-2.93 1.16 ${(-0.2 + [0.81, 0.27, -0.27, -0.81][k]).toFixed(2)}`, '0 90 0', (x, W, H, p) => {
+  const oi = S.qo[k], op = S.L.o[oi], ok = S.got[1] && oi === S.L.ok, bad = S.bad.q === oi;
+  glass(x, W, H, ok ? C.grn : bad ? C.red : p.hover ? C.cy : C.blue, {r: 18, glow: p.hover || ok ? 26 : 10, a: 0.88});
+  txt(x, 'ABCD'[k], 26, 22, 26, ok ? C.grn : C.cy, 800, 'left', HF);
+  const mono = !op[0].includes(' ');
+  if (mono) {
+    let fs = 40; x.font = `700 ${fs}px ${MONO}`;
+    while (fs > 18 && x.measureText(op[0]).width > W - 50) { fs -= 2; x.font = `700 ${fs}px ${MONO}`; }
+    txt(x, op[0], W / 2, H / 2 - fs / 2 + 8, fs, C.ink, 700, 'center', MONO);
+  } else wrap(x, op[0], 26, 64, W - 52, op[0].length > 48 ? 24 : 27, C.ink, 600);
 }, () => {
   if (!live() || S.got[1]) return;
-  if (i === PWOK) { S.got[1] = true; S.bad.pw = -1; good(); }
-  else { S.bad.pw = i; penalty(1, n.why); }
-  notes.forEach(o => o.redraw()); wb.redraw(); board.redraw();
+  const oi = S.qo[k];
+  if (oi === S.L.ok) { S.got[1] = true; S.bad.q = -1; good(); }
+  else { S.bad.q = oi; penalty(1, S.L.o[oi][1]); }
+  cards.forEach(o => o.redraw()); wb.redraw(); board.redraw();
 }));
 
-/* ---------- Estación 3: registros y rack (derecha) ---------- */
+/* ================= Estación 3: registros y rack (derecha) ================= */
 const logs = panel(world, 1.5, 1.0, '2.955 1.65 -0.9', '0 -90 0', (x, W, H) => {
-  box(x, 0, 0, W, H, 12, '#070b10', '#24313f');
-  txt(x, 'Registro de eventos de la red · hoy', 28, 22, 32, C.ink, 700);
-  LOGS.forEach((l, i) => {
-    const y = 82 + i * 46;
-    txt(x, l[0], 28, y, 25, '#5d6f82', 400, 'left', MONO);
-    txt(x, l[1], 170, y, 25, C.ink, 600, 'left', MONO);
-    txt(x, l[2], 340, y, 24, l[3], 400, 'left', MONO);
+  glass(x, W, H, C.org, {r: 22});
+  txt(x, 'REGISTRO DE EVENTOS DE LA RED', 34, 30, 28, C.org, 800, 'left', HF, C.org);
+  const lc = [C.dim, C.org, C.red];
+  S.L.logs.forEach((l, i) => {
+    const y = 84 + i * 44;
+    txt(x, l[0], 34, y, 24, '#5f7a9c', 400, 'left', MONO);
+    txt(x, l[1], 130, y, 24, C.ink, 600, 'left', MONO);
+    txt(x, l[2], 310, y, 24, S.L.color ? lc[l[3]] : '#b9cbe3', 400, 'left', MONO);
   });
-  if (S.got[2]) txt(x, 'Dígito 3 recuperado: ' + S.dig[2], 28, H - 70, 38, C.acc, 700);
-  else if (S.msg[2]) wrap(x, S.msg[2], 28, H - 92, W - 56, 26, C.red, 600);
-  else txt(x, 'Aísla (desconecta) el servidor comprometido en el rack →', 28, H - 60, 28, C.amber, 600);
+  if (S.got[2]) txt(x, 'Dígito recuperado: ' + S.dig[2], 34, H - 76, 38, C.grn, 800, 'left', HF, C.grn);
+  else if (S.msg[2]) wrap(x, S.msg[2], 34, H - 96, W - 68, 26, C.red, 600);
+  else txt(x, S.L.hint ? 'Aísla el servidor comprometido en el rack →' : '¿Qué servidor desconectas?', 34, H - 66, 28, C.cy, 600);
 });
-const srvs = SRV.map((s, i) => panel(world, 0.7, 0.32, `2.24 ${1.6 - i * 0.38} 0.75`, '0 -90 0', (x, W, H, p) => {
-  const off = (S.got[2] && i === SRVOK) || S.bad.srv === i;
-  box(x, 0, 0, W, H, 10, p.hover ? '#2b3644' : '#202833', off ? C.red : '#36414e');
-  for (let k = 0; k < 6; k++) { x.fillStyle = '#11161c'; x.fillRect(250 + k * 26, 30, 14, 110); }
-  x.fillStyle = off ? C.red : C.acc; x.beginPath(); x.arc(36, 46, 12, 0, 7); x.fill();
-  txt(x, 'SRV-0' + (i + 1) + ' · ' + s.n, 60, 30, 30, C.ink, 700);
-  txt(x, s.ip, 30, 82, 30, C.dim, 400, 'left', MONO);
-  txt(x, off ? 'AISLADO' : 'En línea', 30, 130, 26, off ? C.red : C.acc, 700);
+const srvs = SRV.map((s, i) => panel(world, 0.7, 0.32, `2.235 ${(1.6 - i * 0.38).toFixed(2)} 0.75`, '0 -90 0', (x, W, H, p) => {
+  const off = (S.got[2] && i === S.L.srv) || S.bad.srv === i, col = off ? C.red : p.hover ? C.cy : C.blue;
+  glass(x, W, H, col, {r: 14, glow: p.hover ? 24 : 8});
+  for (let k = 0; k < 7; k++) { x.fillStyle = 'rgba(34,211,238,.12)'; x.fillRect(250 + k * 22, 40, 12, 110); }
+  x.save(); x.shadowColor = off ? C.red : C.grn; x.shadowBlur = 14; x.fillStyle = off ? C.red : C.grn; x.beginPath(); x.arc(40, 50, 11, 0, 7); x.fill(); x.restore();
+  txt(x, 'SRV-0' + (i + 1) + ' · ' + s[0], 62, 34, 28, C.ink, 700, 'left', HF);
+  txt(x, s[1], 34, 84, 28, C.dim, 400, 'left', MONO);
+  txt(x, off ? 'AISLADO' : 'En línea', 34, 128, 24, off ? C.red : C.grn, 800, 'left', HF);
 }, () => {
   if (!live() || S.got[2]) return;
-  if (i === SRVOK) { S.got[2] = true; S.bad.srv = -1; good(); }
-  else { S.bad.srv = i; penalty(2, s.why); }
+  if (i === S.L.srv) { S.got[2] = true; S.bad.srv = -1; good(); }
+  else { S.bad.srv = i; penalty(2, i === 2 ? 'Desconectaste los respaldos: son tu salvavidas.' : 'El registro no muestra nada raro en ese servidor. Sigue la IP sospechosa.'); }
   srvs.forEach(o => o.redraw()); logs.redraw(); board.redraw();
 }));
 
-/* ---------- Estación 4: evidencias y teclado (atrás) ---------- */
-const board = panel(world, 0.9, 0.9, '-1.75 1.5 2.95', '0 180 0', (x, W, H) => {
-  box(x, 0, 0, W, H, 14, C.card);
-  txt(x, 'Código de aislamiento', W / 2, 30, 36, C.ink, 700, 'center');
-  ['Correo', 'Contraseña', 'Servidor'].forEach((l, i) => {
-    const X = 40 + i * 160;
-    box(x, X, 110, 140, 170, 14, S.got[i] ? '#0f2a24' : '#0d131a', S.got[i] ? C.acc : '#2d3a48');
-    txt(x, S.got[i] ? String(S.dig[i]) : '?', X + 70, 130, 110, S.got[i] ? C.acc : '#4b5b6c', 700, 'center', MONO);
-    txt(x, l, X + 70, 300, 26, C.dim, 400, 'center');
+/* ================= Estación 4: evidencias y teclado (atrás) ================= */
+const board = panel(world, 0.92, 0.92, '-1.75 1.5 2.95', '0 180 0', (x, W, H) => {
+  glass(x, W, H, C.mag, {r: 22});
+  txt(x, 'CÓDIGO DE AISLAMIENTO', W / 2, 34, 28, C.mag, 800, 'center', HF, C.mag);
+  S.ord.forEach((st, k) => {
+    const X = 44 + k * 160, g = S.got[st];
+    x.save(); x.shadowColor = g ? C.grn : 'transparent'; x.shadowBlur = 20;
+    rr(x, X, 100, 140, 170, 16); x.fillStyle = g ? 'rgba(52,211,153,.15)' : 'rgba(3,8,18,.8)'; x.fill(); x.restore();
+    x.lineWidth = 3; x.strokeStyle = g ? C.grn : 'rgba(138,164,196,.4)'; rr(x, X, 100, 140, 170, 16); x.stroke();
+    txt(x, g ? String(S.dig[st]) : '?', X + 70, 118, 110, g ? C.grn : '#3c5272', 700, 'center', MONO);
+    txt(x, (k + 1) + '. ' + STN[st], X + 70, 288, 24, C.dim, 600, 'center');
   });
-  wrap(x, 'Resuelve las tres estaciones e ingresa el código en el teclado de la puerta.', 40, 380, W - 80, 27, C.dim);
+  wrap(x, S.L.shuffle ? 'Atención: ECO cambió el orden. Escribe los dígitos en el orden de esta pantalla.' : 'Resuelve las tres estaciones y escribe el código en el teclado.', 44, 350, W - 88, 26, S.L.shuffle ? C.org : C.dim, 600);
 });
-const kdisp = panel(world, 0.5, 0.16, '-0.5 1.72 2.94', '0 180 0', (x, W, H) => {
-  box(x, 0, 0, W, H, 10, '#05080b', '#2d3a48');
-  txt(x, (S.code + '___').slice(0, 3).split('').join(' '), W / 2, 6, 64, C.acc, 700, 'center', MONO);
-  if (S.kmsg) txt(x, S.kmsg, W / 2, 70, 22, C.red, 600, 'center');
+const kdisp = panel(world, 0.52, 0.17, '-0.5 1.73 2.945', '0 180 0', (x, W, H) => {
+  glass(x, W, H, C.cy, {r: 14, glow: 12});
+  txt(x, (S.code + '___').slice(0, 3).split('').join(' '), W / 2, 16, 56, C.cy, 700, 'center', MONO, C.cy);
+  if (S.kmsg) txt(x, S.kmsg, W / 2, 74, 20, C.red, 600, 'center');
 });
 ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Borrar', '0', 'OK'].forEach((k, i) => {
   const cx = [-0.17, 0, 0.17][i % 3], cy = 1.52 - Math.floor(i / 3) * 0.16;
-  panel(world, 0.15, 0.14, `${(-0.5 - cx).toFixed(2)} ${cy.toFixed(2)} 2.94`, '0 180 0', (x, W, H, p) => {
-    box(x, 3, 3, W - 6, H - 6, 12, k === 'OK' ? (p.hover ? '#3ae0c4' : C.acc) : p.hover ? '#3a4757' : '#2a3441');
-    txt(x, k, W / 2, k.length > 2 ? 28 : 14, k.length > 2 ? 26 : 50, k === 'OK' ? '#062019' : C.ink, 700, 'center');
+  panel(world, 0.15, 0.14, `${(-0.5 - cx).toFixed(2)} ${cy.toFixed(2)} 2.945`, '0 180 0', (x, W, H, p) => {
+    const ok = k === 'OK';
+    glass(x, W, H, ok ? C.grn : p.hover ? C.cy : C.blue, {r: 14, m: 6, glow: p.hover ? 24 : 6, a: ok ? 0.95 : 0.85});
+    txt(x, k, W / 2, k.length > 2 ? 30 : 14, k.length > 2 ? 22 : 46, ok ? C.grn : C.ink, 800, 'center', HF);
   }, () => {
     if (!live()) return;
     S.kmsg = '';
     if (k === 'Borrar') S.code = S.code.slice(0, -1);
     else if (k === 'OK') {
-      if (S.code === S.dig.join('')) { good(); end('win'); }
+      if (S.code === S.ord.map(st => S.dig[st]).join('')) { good(); end('win'); }
       else { S.code = ''; penalty(-1, 'Código incorrecto'); }
-    } else if (S.code.length < 3) { S.code += k; beep(420, 0.04); }
+    } else if (S.code.length < 3) { S.code += k; beep(440, 0.05); }
     kdisp.redraw();
   });
 });
 
-/* ---------- Menú flotante (inicio, victoria, derrota) ---------- */
+/* ================= Menú holográfico ================= */
 const mg = document.createElement('a-entity');
-mg.setAttribute('position', '0 0 -1.1'); cam.appendChild(mg);
-const menu = panel(mg, 1.2, 0.92, '0 0 0', '', (x, W, H) => {
-  box(x, 0, 0, W, H, 22, 'rgba(10,15,22,.96)', S.phase === 'win' ? C.acc : C.red);
+mg.setAttribute('position', '0 0 -1.15'); cam.appendChild(mg);
+onTop = 20;
+const menu = panel(mg, 1.3, 1.0, '0 0 0', '', (x, W, H) => {
+  const ph = S.phase, acc = ph === 'win' ? C.grn : ph === 'master' ? C.gold : ph === 'lose' ? C.red : C.cy;
+  glass(x, W, H, acc, {r: 30, a: 0.92});
   let y;
-  if (S.phase === 'intro') {
-    txt(x, 'Código Rojo', 40, 32, 56, C.ink, 800);
-    y = wrap(x, 'Eres analista de seguridad en Café Nube. Un ransomware está cifrando la red y queda poco tiempo.', 40, 105, W - 80, 25, C.ink);
-    y = wrap(x, 'Resuelve las 3 estaciones para obtener el código de aislamiento y escríbelo en el teclado junto a la puerta.', 40, y + 8, W - 80, 25, C.dim);
-    y = wrap(x, 'Frente: correos · Izquierda: contraseñas · Derecha: servidores · Atrás: puerta.', 40, y + 8, W - 80, 25, C.amber, 600);
-  } else if (S.phase === 'win') {
-    txt(x, '¡Red contenida!', 40, 32, 52, C.acc, 800);
-    txt(x, LV[S.lv].n + '  ·  Te sobraron ' + fmt(S.left) + '  ·  Errores: ' + S.err, 40, 100, 28, C.ink, 600);
-    y = 150;
-    ['Revisa el dominio del remitente y desconfía de la urgencia.', 'Usa frases de contraseña largas, únicas y sin datos personales.', 'Ante un ataque, aísla el equipo comprometido y protege los respaldos.']
-      .forEach((l, i) => { y = wrap(x, (i + 1) + '. ' + l, 40, y, W - 80, 25, C.dim); });
-  } else {
-    txt(x, 'Archivos cifrados', 40, 32, 52, C.red, 800);
-    wrap(x, 'El ransomware terminó antes de que aislaras la red. Revisa remitentes, contraseñas y registros con calma e inténtalo de nuevo.', 40, 110, W - 80, 27, C.ink);
+  if (ph === 'home') {
+    txt(x, 'CÓDIGO ROJO', W / 2, 34, 64, C.ink, 800, 'center', HF, C.cy);
+    txt(x, 'Escape room de ciberseguridad', W / 2, 108, 26, C.cy, 600, 'center', HF);
+    y = wrap(x, 'Alguien que firma como ECO está atacando Café Nube. Supera los 12 niveles para convertirte en Master de Masters.', 50, 154, W - 100, 25, C.ink, 400, F);
+    txt(x, 'Tu rango: ' + (prog.done ? LEVELS[prog.done - 1].r : 'Sin rango') + '  ·  Niveles superados: ' + prog.done + '/12', W / 2, y + 12, 24, C.gold, 700, 'center');
+  } else if (ph === 'brief') {
+    txt(x, 'NIVEL ' + (S.i + 1) + ' DE 12', 50, 40, 26, C.cy, 800, 'left', HF);
+    txt(x, S.L.n, 50, 76, 58, C.ink, 800, 'left', HF, C.cy);
+    y = wrap(x, '"' + S.L.eco + '"', 50, 158, W - 100, 30, C.mag, 600, HF);
+    txt(x, '— ECO', W - 50, y, 24, C.mag, 800, 'right', HF);
+    y += 46;
+    y = wrap(x, 'Tiempo: ' + fmt(S.L.t) + ' min  ·  Cada error resta ' + S.L.pen + ' s', 50, y, W - 100, 25, C.ink, 600);
+    if (S.i === 0) y = wrap(x, 'Frente: correos · Izquierda: decisión · Derecha: servidores · Atrás: puerta con teclado.', 50, y + 4, W - 100, 24, C.dim);
+    if (S.i === 5) y = wrap(x, 'Desde ahora los registros ya no marcan colores: lee con atención.', 50, y + 4, W - 100, 24, C.org, 600);
+    if (S.i === 6) y = wrap(x, 'Desde ahora hay menos pistas y un correo más.', 50, y + 4, W - 100, 24, C.org, 600);
+    if (S.i === 8) y = wrap(x, 'Desde ahora ECO revuelve el orden del código.', 50, y + 4, W - 100, 24, C.org, 600);
+  } else if (ph === 'win') {
+    txt(x, '¡Nivel superado!', 50, 40, 54, C.grn, 800, 'left', HF, C.grn);
+    txt(x, 'Nuevo rango: ' + S.L.r, 50, 112, 30, C.gold, 800, 'left', HF);
+    txt(x, 'Te sobraron ' + fmt(S.left) + '  ·  Errores: ' + S.err, 50, 156, 24, C.ink, 600);
+    y = 204;
+    S.L.lec.forEach(l => { y = wrap(x, '• ' + l, 50, y, W - 100, 24, C.dim) + 4; });
+  } else if (ph === 'master') {
+    txt(x, 'MASTER DE MASTERS', W / 2, 40, 66, C.gold, 800, 'center', HF, C.gold);
+    txt(x, 'Te sobraron ' + fmt(S.left) + '  ·  Errores: ' + S.err, W / 2, 124, 26, C.ink, 600, 'center');
+    y = wrap(x, 'Revelación: ECO nunca fue un criminal. Era el simulacro secreto del equipo de seguridad para encontrar a su mejor analista.', 50, 176, W - 100, 28, C.mag, 600, HF);
+    wrap(x, 'Lo encontraron. Superaste los 12 niveles: phishing, contraseñas, redes, accesos, proveedores y ransomware.', 50, y + 14, W - 100, 25, C.ink);
+  } else if (ph === 'lose') {
+    txt(x, 'Archivos cifrados', 50, 40, 54, C.red, 800, 'left', HF, C.red);
+    y = wrap(x, '"Casi. Pero casi no basta." — ECO', 50, 118, W - 100, 30, C.mag, 600, HF);
+    wrap(x, 'Revisa remitentes, opciones y registros con calma. Cada intento cambia los dígitos.', 50, y + 16, W - 100, 25, C.ink);
   }
-  txt(x, S.phase === 'intro' ? 'Elige la dificultad para comenzar:' : 'Elige la dificultad para jugar otra vez:', 40, H - 160, 26, C.ink, 600);
 });
-LV.forEach((l, i) => panel(mg, 0.36, 0.14, `${((i - 1) * 0.38).toFixed(2)} -0.33 0.005`, '', (x, W, H, p) => {
-  box(x, 3, 3, W - 6, H - 6, 16, p.hover ? '#3ae0c4' : C.acc);
-  txt(x, l.n, W / 2, 12, 36, '#062019', 800, 'center');
-  txt(x, (l.t / 60) + ' min · error −' + l.pen + ' s', W / 2, 56, 19, '#0b3a31', 600, 'center');
+onTop = 21;
+const grid = LEVELS.map((L, i) => panel(mg, 0.28, 0.11, `${((i % 4 - 1.5) * 0.3).toFixed(2)} ${(-0.06 - Math.floor(i / 4) * 0.13).toFixed(2)} 0.005`, '', (x, W, H, p) => {
+  const open = i <= prog.done, done = i < prog.done, col = done ? C.grn : open ? C.cy : '#3c5272';
+  glass(x, W, H, col, {r: 16, m: 6, glow: open && p.hover ? 26 : 6, a: open ? 0.9 : 0.6});
+  txt(x, String(i + 1), 20, 13, 36, col, 800, 'left', HF);
+  const tx = i >= 9 ? 70 : 52, label = open ? L.n : '';
+  if (!open) {
+    const lx = W - 50, ly = 22; x.strokeStyle = '#56688a'; x.lineWidth = 4;
+    x.beginPath(); x.arc(lx, ly + 6, 9, Math.PI, 0); x.stroke();
+    rr(x, lx - 14, ly + 6, 28, 22, 4); x.fillStyle = '#56688a'; x.fill();
+    return;
+  }
+  x.font = `600 18px ${F}`;
+  const two = x.measureText(label).width > W - tx - 14;
+  wrap(x, label, tx, two ? 9 : 23, W - tx - 14, 18, open ? C.ink : '#56688a', 600);
 }, () => {
-  reset(i);
-  S.phase = 'play'; S.t0 = Date.now(); good();
-  mg.object3D.visible = false; mg.object3D.position.set(0, -100, 0);
-  redrawAll();
+  if (S.phase !== 'home') return;
+  if (i > prog.done) { beep(180, 0.15); return; }
+  newLevel(i); layout();
 }));
-function end(r) {
-  S.phase = r; S.used = Math.round((Date.now() - S.t0) / 1000);
-  mg.object3D.position.set(0, 0, -1.1); mg.object3D.visible = true;
-  if (r === 'lose') beep(110, 0.8);
-  redrawAll();
+const primary = panel(mg, 0.52, 0.13, '0.28 -0.4 0.005', '', (x, W, H, p) => {
+  const lab = {brief: 'Comenzar', win: 'Siguiente nivel', lose: 'Reintentar', master: 'Ver niveles'}[S.phase] || '';
+  pill(x, W, H, S.phase === 'master' ? C.gold : C.cy, p.hover, '#031018', lab, 32);
+}, () => {
+  const ph = S.phase;
+  if (ph === 'brief') { S.phase = 'play'; S.t0 = Date.now(); good(); layout(); }
+  else if (ph === 'win') { newLevel(S.i + 1); layout(); }
+  else if (ph === 'lose') { newLevel(S.i); S.phase = 'play'; good(); layout(); }
+  else if (ph === 'master') { S.phase = 'home'; layout(); }
+});
+const secondary = panel(mg, 0.38, 0.13, '-0.34 -0.4 0.005', '', (x, W, H, p) => {
+  pill(x, W, H, 'rgba(59,130,246,1)', p.hover, '#eaf4ff', 'Niveles', 30);
+}, () => { if (S.phase !== 'play') { S.phase = 'home'; layout(); } });
+onTop = 0;
+function layout() {
+  const ph = S.phase, m = ph !== 'play';
+  mg.object3D.visible = m; mg.object3D.position.set(0, m ? 0 : -100, m ? -1.15 : 0);
+  grid.forEach(g => show(g, ph === 'home'));
+  show(primary, ['brief', 'win', 'lose', 'master'].includes(ph));
+  show(secondary, ['brief', 'win', 'lose'].includes(ph));
+  Object.values(P).forEach(p => p.redraw());
 }
-function redrawAll() { Object.values(P).forEach(p => p.redraw()); }
+function end(r) {
+  if (r === 'win') {
+    prog.done = Math.max(prog.done, S.i + 1); save();
+    r = S.i === 11 ? 'master' : 'win';
+    beep(523, 0.2); setTimeout(() => beep(784, 0.3), 160);
+  } else beep(90, 1.0, 'sawtooth');
+  S.phase = r; layout();
+}
 
-/* ---------- Tiempo y alarma ---------- */
+/* ================= Tiempo y alarma ================= */
 setInterval(() => { if (!live()) return; S.left--; if (S.left <= 0) { S.left = 0; end('lose'); } else drawClocks(); }, 1000);
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 AFRAME.registerComponent('pulse', {
   tick(t) {
     const l = this.el.getObject3D('light'); if (!l) return;
-    if (S.phase === 'win') { l.color.set('#2fd0b5'); l.intensity = 0.8; return; }
-    l.color.set('#ff3b30');
-    const tot = LV[S.lv].t, speed = 0.002 + (tot - S.left) / tot * 0.006;
-    l.intensity = still || S.phase !== 'play' ? 1.0 : 0.6 + 0.9 * Math.abs(Math.sin(t * speed));
+    if (S.phase === 'win' || S.phase === 'master') { l.color.set(C.grn); l.intensity = 0.8; return; }
+    l.color.set(C.red);
+    const speed = 0.0015 + (1 - S.left / S.L.t) * 0.006;
+    l.intensity = still || S.phase !== 'play' ? 0.5 : 0.3 + 1.1 * Math.abs(Math.sin(t * speed));
   }
 });
 $('#alarm').setAttribute('pulse', '');
 
-/* ---------- Manos: apunta con la mano y pellizca (índice + pulgar) ---------- */
+/* ================= Manos: apunta y pellizca ================= */
 AFRAME.registerComponent('hand-pointer', {
   init() {
     this.rc = new THREE.Raycaster(); this.rc.far = 9;
@@ -385,7 +648,7 @@ AFRAME.registerComponent('hand-pointer', {
       if (prev !== el) { if (prev) prev.emit('mouseleave'); if (el) el.emit('mouseenter'); this.hov.set(src, el); }
       let line = this.lines.get(src);
       if (!line) {
-        line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -1)]), new THREE.LineBasicMaterial({color: 0x2fd0b5}));
+        line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -1)]), new THREE.LineBasicMaterial({color: 0x22d3ee}));
         line.matrixAutoUpdate = false; this.rig.add(line); this.lines.set(src, line);
       }
       line.matrix.fromArray(pose.transform.matrix).multiply(this.sc.makeScale(1, 1, h ? h.distance : 1.2));
@@ -395,11 +658,20 @@ AFRAME.registerComponent('hand-pointer', {
 });
 scene.setAttribute('hand-pointer', '');
 
+/* ================= Arranque ================= */
 const hint = $('#hint');
-scene.addEventListener('enter-vr', () => hint.style.display = 'none');
-scene.addEventListener('exit-vr', () => hint.style.display = '');
-const hide = () => $('#load').remove();
-if (scene.hasLoaded) hide(); else scene.addEventListener('loaded', hide);
+scene.addEventListener('enter-vr', () => { hint.style.display = 'none'; if (scene.is('ar-mode')) AR.forEach(m => m.visible = false); });
+scene.addEventListener('exit-vr', () => { hint.style.display = ''; AR.forEach(m => m.visible = true); });
+function ready() {
+  $('#load').remove(); layout();
+  // Instalada como app de Meta Quest: entrar directo a VR
+  if (window.getDigitalGoodsService !== undefined && navigator.xr)
+    navigator.xr.isSessionSupported('immersive-vr').then(ok => { if (ok) scene.enterVR(); }).catch(() => {});
+}
+if (scene.hasLoaded) ready(); else scene.addEventListener('loaded', ready);
+window.codigoRojo = {state: () => S, levels: LEVELS};
+if (document.fonts) document.fonts.load('800 40px "Exo 2"').then(() => Object.values(P).forEach(p => p.redraw())).catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
 </body>
